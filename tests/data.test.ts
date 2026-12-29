@@ -1,0 +1,61 @@
+import assert from "node:assert/strict"
+import { existsSync } from "node:fs"
+import { test } from "node:test"
+import { fallbackFortunes } from "../lib/data/fallback-fortunes.ts"
+import { getFallbackFortune, getKeywords, getSong, getTheme, isSongNumber, pickByNumber } from "../lib/data/index.ts"
+import { songs } from "../lib/data/songs.ts"
+import { powers, themes } from "../lib/data/themes.ts"
+import { getPlayTime } from "../lib/play-time.ts"
+
+const numbers = Array.from({ length: 50 }, (_, i) => i + 1)
+
+test("주제 10개와 힘 5개가 있다", () => {
+  assert.equal(new Set(themes.map((t) => t.keyword)).size, 10)
+  assert.equal(new Set(powers).size, 5)
+})
+
+test("곡 번호는 1~50이고 겹치지 않는다", () => {
+  assert.ok(songs.every((s) => isSongNumber(s.id)))
+  assert.equal(new Set(songs.map((s) => s.id)).size, songs.length)
+})
+
+test("곡마다 빠진 항목이 없고 표지 파일이 있다", () => {
+  for (const song of songs) {
+    for (const key of ["artist", "title", "lyric", "reason"] as const) {
+      assert.ok(song[key].trim(), `${song.id}번 ${key}`)
+    }
+    assert.doesNotThrow(() => getPlayTime(song.lyricStartSec), `${song.id}번 가사 시작 시간`)
+    if (song.sample) continue
+    assert.match(song.cover ?? "", /^\/covers\/\d{2}\.webp$/, `${song.id}번 표지 주소`)
+    assert.ok(existsSync(new URL(`../public${song.cover}`, import.meta.url)), `${song.id}번 표지 파일`)
+  }
+})
+
+test("대비용 글은 번호가 겹치지 않고 빠진 항목이 없다", () => {
+  assert.ok(fallbackFortunes.every((f) => isSongNumber(f.id)))
+  assert.equal(new Set(fallbackFortunes.map((f) => f.id)).size, fallbackFortunes.length)
+  for (const f of fallbackFortunes) {
+    assert.ok(f.future.trim() && f.love.trim() && f.money.trim(), `${f.id}번 대비용 글`)
+  }
+})
+
+test("번호 1~50 모두 같은 주제의 곡과 글이 나온다", async () => {
+  const theme = (n: number) => Math.floor((n - 1) / 5)
+  for (const n of numbers) {
+    assert.equal(theme((await getSong(n)).id), theme(n))
+    assert.equal(theme((await getFallbackFortune(n)).id), theme(n))
+  }
+})
+
+test("빈 번호는 같은 주제에서 가장 작은 번호로 대신한다", () => {
+  const items = [{ id: 9 }, { id: 7 }, { id: 11 }]
+  assert.equal(pickByNumber(items, 9).id, 9)
+  assert.equal(pickByNumber(items, 10).id, 7)
+  assert.throws(() => pickByNumber(items, 1))
+  for (const n of [0, 51, 1.5, NaN]) assert.throws(() => pickByNumber(items, n), RangeError)
+})
+
+test("주제와 키워드가 번호에 맞는다", async () => {
+  assert.equal((await getTheme(10)).oneLine, "좋아하는 일이 꽃을 피우는 해")
+  assert.deepEqual(await getKeywords(10), songs.length === 50 ? ["즐거움", "소망"] : ["즐거움"])
+})
