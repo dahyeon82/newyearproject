@@ -7,6 +7,7 @@
 | [PRD](first-song-2027-prd.docx) | 요구사항, 확정 사항, 공개 기준 (12월 29일 확정) |
 | [기획서](first-song-2027-mvp-plan.docx) | MVP 기획, 추천 규칙, 일정 (12월 29일 PRD에 맞춰 수정) |
 | [화면설계](first-song-2027-screen-design.docx) | 화면 구성, 밈 장치, 문구 (12월 29일 PRD에 맞춰 수정) |
+| [개발 계획](first-song-2027-dev-plan.md) | 페이지 설계, 개발 순서, 단계별 완료 기준 (12월 29일 작성) |
 
 PRD가 최신 기준 문서입니다. 문서끼리 내용이 다르면 PRD를 따릅니다.
 
