@@ -1,3 +1,4 @@
+import type { BirthErrorCode } from "./birth"
 import type { SongContent } from "./data"
 
 export const brand = {
@@ -22,18 +23,30 @@ export type SheepFace = { eyes: string; mouth: string }
 export const defaultFace: SheepFace = { eyes: "o   o", mouth: "v" }
 const surprised: SheepFace = { eyes: "O   O", mouth: "o" }
 const flat: SheepFace = { eyes: "-   -", mouth: "_" }
+const happy: SheepFace = { eyes: "^   ^", mouth: "v" }
 
-export const birthErrors = {
-  invalid: { message: "달력에 없는 날이양. 날짜를 다시 확인해줘양.", face: surprised },
-  future: { message: "혹시 미래에서 왔양? 오늘까지의 날짜만 넣을 수 있양.", face: surprised },
-  tooOld: { message: "1900년생부터 볼 수 있양. 연도를 확인해줘양.", face: flat },
-  length: { message: "숫자 8개를 모두 넣어줘양. 예: 19950315", face: flat },
-} satisfies Record<string, { message: string; face: SheepFace }>
+export type SheepLine = { message: string; face: SheepFace }
 
-export const timeError = {
-  message: "시각을 고르거나 '몰라요'를 눌러줘양.",
-  face: surprised,
+/** 없는 날짜 문구에는 입력한 월일을 넣는다. value는 입력한 숫자 8자리다. */
+export function birthError(code: BirthErrorCode, value: string): SheepLine {
+  switch (code) {
+    case "length":
+      return { message: "숫자 8개를 모두 넣어줘양. 예: 19950315", face: flat }
+    case "invalid": {
+      const month = Number(value.slice(4, 6))
+      const day = Number(value.slice(6, 8))
+      return { message: `${month}월 ${day}일은 달력에 없는 날이양. 날짜를 다시 확인해줘양.`, face: surprised }
+    }
+    case "tooOld":
+      return { message: "1900년생부터 볼 수 있양. 연도를 확인해줘양.", face: flat }
+    case "future":
+      return { message: "혹시 미래에서 왔양? 오늘까지의 날짜만 넣을 수 있양.", face: surprised }
+  }
 }
+
+export const timeError: SheepLine = { message: "시각을 고르거나 '몰라요'를 눌러줘양.", face: defaultFace }
+
+export const unknownTimeCheer: SheepLine = { message: "몰라도 괜찮양. 그래도 딱 한 곡 나와양.", face: happy }
 
 export const countingCopy = {
   sheep: ["@(o.o)@", "@(o.o)@", "@(-.-)@ zZ"],

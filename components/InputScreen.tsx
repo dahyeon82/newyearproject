@@ -1,14 +1,20 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
-import { birthErrors, brand, defaultFace, inputCopy, timeError, type SheepFace } from "@/lib/content"
+import { useRef, useState, type FormEvent } from "react"
+import {
+  birthError,
+  brand,
+  defaultFace,
+  inputCopy,
+  timeError,
+  unknownTimeCheer,
+  type SheepLine,
+} from "@/lib/content"
 import { checkBirth } from "@/lib/birth"
 import type { BirthDate, BirthTime } from "@/lib/saju"
 import { cn } from "@/lib/utils"
 import { AsciiSheep } from "./AsciiSheep"
 import { PressButton } from "./PressButton"
-
-type BirthError = (typeof birthErrors)[keyof typeof birthErrors]
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"))
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"))
@@ -28,18 +34,36 @@ const fieldBase =
 export function InputScreen({ value, onChange, onSubmit }: Props) {
   const { birth, hour, minute, unknownTime } = value
   const update = (patch: Partial<InputValue>) => onChange({ ...value, ...patch })
-  const [birthErr, setBirthErr] = useState<BirthError | null>(null)
-  const [timeErr, setTimeErr] = useState(false)
+  const birthRef = useRef<HTMLInputElement>(null)
+  const hourRef = useRef<HTMLSelectElement>(null)
+  const minuteRef = useRef<HTMLSelectElement>(null)
 
-  const face: SheepFace = birthErr?.face ?? (timeErr ? timeError.face : defaultFace)
+  // 오류는 한 번에 하나만 둔다. 고치기 시작하면 지운다.
+  const [error, setError] = useState<({ field: "birth" | "time" } & SheepLine) | null>(null)
+  const birthErr = error?.field === "birth" ? error : null
+  const timeErr = error?.field === "time" ? error : null
+  const clearError = (field: "birth" | "time") => setError((e) => (e?.field === field ? null : e))
+
+  // 양은 한 화면에 한마디만 한다. 오류 → 응원 → 인사말 순서다.
+  const cheer = !error && unknownTime ? unknownTimeCheer : null
+  const line = error ?? cheer
+  const face = line?.face ?? defaultFace
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     const check = checkBirth(birth)
-    const tErr = !unknownTime && (hour === "" || minute === "")
-    setBirthErr(check.ok ? null : birthErrors[check.error])
-    setTimeErr(tErr)
-    if (!check.ok || tErr) return
+    if (!check.ok) {
+      setError({ field: "birth", ...birthError(check.error, birth) })
+      birthRef.current?.focus()
+      return
+    }
+    if (!unknownTime && (hour === "" || minute === "")) {
+      setError({ field: "time", ...timeError })
+      const emptyField = hour === "" ? hourRef : minuteRef
+      emptyField.current?.focus()
+      return
+    }
+    setError(null)
     onSubmit(check.birth, unknownTime ? null : { hour: Number(hour), minute: Number(minute) })
   }
 
@@ -52,7 +76,10 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
 
       <section className="flex flex-col items-center gap-4">
         <AsciiSheep eyes={face.eyes} mouth={face.mouth} className="text-[19px] font-bold" />
-        <div className="relative w-full border-2 border-foreground px-4 py-3 text-center">
+        {/* 자리는 남겨 둔다. 없애면 오류가 날 때 입력칸이 움직인다. */}
+        <div
+          className={cn("relative w-full border-2 border-foreground px-4 py-3 text-center", line && "invisible")}
+        >
           <span
             aria-hidden="true"
             className="absolute -top-[9px] left-1/2 size-4 -translate-x-1/2 rotate-45 border-t-2 border-l-2 border-foreground bg-background"
@@ -67,6 +94,7 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
             {inputCopy.birthLabel}
           </label>
           <input
+            ref={birthRef}
             id="birth"
             name="birth"
             inputMode="numeric"
@@ -75,7 +103,10 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
             maxLength={8}
             placeholder="19950315"
             value={birth}
-            onChange={(e) => update({ birth: e.target.value.replace(/\D/g, "").slice(0, 8) })}
+            onChange={(e) => {
+              update({ birth: e.target.value.replace(/\D/g, "").slice(0, 8) })
+              clearError("birth")
+            }}
             aria-invalid={birthErr ? true : undefined}
             aria-describedby="birth-help"
             className={cn(fieldBase, "font-mono tracking-widest")}
@@ -99,10 +130,14 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
               )}
             >
               <select
+                ref={hourRef}
                 aria-label="시"
                 value={hour}
                 disabled={unknownTime}
-                onChange={(e) => update({ hour: e.target.value })}
+                onChange={(e) => {
+                  update({ hour: e.target.value })
+                  clearError("time")
+                }}
                 aria-invalid={timeErr ? true : undefined}
                 aria-describedby="time-help"
                 className={cn(fieldBase, "appearance-none text-center font-mono")}
@@ -118,10 +153,14 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
                 :
               </span>
               <select
+                ref={minuteRef}
                 aria-label="분"
                 value={minute}
                 disabled={unknownTime}
-                onChange={(e) => update({ minute: e.target.value })}
+                onChange={(e) => {
+                  update({ minute: e.target.value })
+                  clearError("time")
+                }}
                 aria-invalid={timeErr ? true : undefined}
                 aria-describedby="time-help"
                 className={cn(fieldBase, "appearance-none text-center font-mono")}
@@ -139,7 +178,7 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
               aria-pressed={unknownTime}
               onClick={() => {
                 update({ unknownTime: !unknownTime })
-                setTimeErr(false)
+                clearError("time")
               }}
               className={cn(
                 "min-h-13 shrink-0 border-2 px-4 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
@@ -154,9 +193,9 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
           <p
             id="time-help"
             aria-live="polite"
-            className={cn("text-sm leading-relaxed", timeErr ? "font-semibold text-primary" : "text-foreground")}
+            className={cn("text-sm leading-relaxed", timeErr || cheer ? "font-semibold text-primary" : "text-foreground")}
           >
-            {timeErr ? timeError.message : inputCopy.timeHelp}
+            {timeErr?.message ?? cheer?.message ?? inputCopy.timeHelp}
           </p>
         </fieldset>
 
