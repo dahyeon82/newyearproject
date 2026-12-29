@@ -166,8 +166,8 @@ type Result = {         // 브라우저 메모리에만 둔다
 
 ### 0단계. 배포 준비
 
-- [ ] `ignoreBuildErrors` 끄기, `next build` 통과
-- [ ] 쓰지 않는 `public/placeholder*` 파일 지우기
+- [x] `ignoreBuildErrors` 끄기, `next build` 통과
+- [x] 쓰지 않는 `public/placeholder*` 파일 지우기
 - [ ] Vercel에 GitHub 저장소를 연결하고 첫 배포, 공개 주소 확정
 
 **완료 기준:** 휴대폰에서 공개 주소가 열린다.
