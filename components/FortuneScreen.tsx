@@ -1,0 +1,110 @@
+import type { CSSProperties } from "react"
+import { fortuneCopy } from "@/lib/content"
+import { PressButton } from "./PressButton"
+
+const TEETH = 24
+const DEPTH = 8
+
+function receiptClip() {
+  const step = 100 / TEETH
+  const top: string[] = []
+  const bottom: string[] = []
+  for (let i = 0; i <= TEETH; i++) {
+    const x = (i * step).toFixed(3)
+    top.push(`${x}% ${i % 2 === 0 ? DEPTH : 0}px`)
+    bottom.unshift(`${x}% calc(100% - ${i % 2 === 0 ? DEPTH : 0}px)`)
+  }
+  return `polygon(${[...top, ...bottom].join(", ")})`
+}
+
+const clipStyle = { "--receipt-clip": receiptClip() } as CSSProperties
+
+const Divider = () => <hr className="border-0 border-t-2 border-dashed border-primary-foreground" />
+
+export function FortuneScreen({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="flex flex-1 flex-col gap-5 py-6">
+      <article
+        style={clipStyle}
+        className="receipt-edge flex flex-col gap-4 bg-primary px-5 pt-8 pb-9 text-primary-foreground"
+      >
+        <header className="flex flex-col gap-2">
+          <h1 className="text-center text-base font-semibold tracking-wide">{fortuneCopy.title}</h1>
+          <div className="flex justify-between text-xs">
+            <span>{fortuneCopy.issuer}</span>
+            <span className="font-mono">{fortuneCopy.number}</span>
+          </div>
+        </header>
+
+        <Divider />
+
+        <p className="py-2 text-center font-serif text-2xl leading-snug font-extrabold text-balance">
+          {fortuneCopy.headline}
+        </p>
+
+        <Divider />
+
+        <section className="flex flex-col gap-3">
+          {fortuneCopy.sections.map((s) => (
+            <div key={s.label} className="flex flex-col gap-1">
+              <h2 className="text-sm font-semibold">{s.label}</h2>
+              <p className="text-sm leading-relaxed">{s.text}</p>
+            </div>
+          ))}
+          <p className="text-right text-xs">{fortuneCopy.aiNote}</p>
+        </section>
+
+        <Divider />
+
+        <section className="flex flex-col gap-1">
+          <h2 className="text-sm font-semibold">{fortuneCopy.reasonLabel}</h2>
+          <p className="font-serif text-base leading-relaxed font-extrabold">{fortuneCopy.reason}</p>
+        </section>
+
+        <Divider />
+
+        <section className="flex flex-col gap-1 text-xs">
+          <p>{fortuneCopy.saju}</p>
+          <p className="flex flex-wrap items-center gap-x-2">
+            {fortuneCopy.elements.map((el) => (
+              <span key={el.name} className="flex items-center gap-1">
+                <span>{el.name}</span>
+                <span className="ascii font-bold">{el.bar}</span>
+              </span>
+            ))}
+          </p>
+        </section>
+
+        <Divider />
+
+        <dl className="flex flex-col gap-1.5 text-sm">
+          {fortuneCopy.totals.map((row) => (
+            <div key={row.label} className="flex justify-between gap-4">
+              <dt>{row.label}</dt>
+              <dd className="text-right font-semibold">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <Divider />
+
+        <div className="@container">
+          <pre
+            aria-hidden="true"
+            className="ascii text-center font-bold"
+            style={{ fontSize: `min(20px, calc(100cqw / ${(fortuneCopy.barcode.length * 0.62).toFixed(2)}))` }}
+          >
+            {fortuneCopy.barcode}
+          </pre>
+        </div>
+      </article>
+
+      <div className="flex flex-col gap-3">
+        <PressButton tone="outline" onClick={onBack}>
+          {fortuneCopy.back}
+        </PressButton>
+        <p className="text-center text-xs leading-relaxed text-foreground">{fortuneCopy.disclaimer}</p>
+      </div>
+    </div>
+  )
+}
