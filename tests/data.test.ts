@@ -25,8 +25,8 @@ test("곡마다 빠진 항목이 없고 표지 파일이 있다", () => {
       assert.ok(song[key].trim(), `${song.id}번 ${key}`)
     }
     assert.doesNotThrow(() => getPlayTime(song.lyricStartSec), `${song.id}번 가사 시작 시간`)
-    if (song.sample) continue
-    assert.match(song.cover ?? "", /^\/covers\/\d{2}\.webp$/, `${song.id}번 표지 주소`)
+    if (song.cover === null) continue // 빠진 표지는 check:release가 알린다
+    assert.match(song.cover, /^\/covers\/\d{2}\.webp$/, `${song.id}번 표지 주소`)
     assert.ok(existsSync(new URL(`../public${song.cover}`, import.meta.url)), `${song.id}번 표지 파일`)
   }
 })

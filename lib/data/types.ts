@@ -9,7 +9,7 @@ export type Song = {
   lyric: string
   /** 앨범 음원에서 잰 가사 시작 시간(초) */
   lyricStartSec: number
-  /** 예: /covers/10.webp. 샘플만 null을 쓴다. */
+  /** 예: /covers/10.webp. 아직 받지 못했으면 null. 공개 전에 모두 있어야 한다. */
   cover: string | null
   /** 이 노래가 첫 곡인 이유. 1~2문장, 편지 말투 */
   reason: string
