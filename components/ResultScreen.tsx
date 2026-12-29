@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { friendCopy, inputCopy, resultCopy, shareText, song } from "@/lib/content"
+import { friendCopy, inputCopy, resultCopy, shareText } from "@/lib/content"
+import type { SongContent } from "@/lib/data"
+import { getPlayTime } from "@/lib/play-time"
 import { AsciiTime } from "./AsciiTime"
 import { PressButton } from "./PressButton"
 
@@ -23,12 +25,15 @@ async function copyText(text: string) {
   }
 }
 
-type Props =
+type Props = { content: SongContent } & (
   | { variant: "self"; onFortune: () => void; onStart?: never }
   | { variant: "friend"; onStart: () => void; onFortune?: never }
+)
 
-export function ResultScreen({ variant, onFortune, onStart }: Props) {
+export function ResultScreen({ variant, content, onFortune, onStart }: Props) {
   const [toast, setToast] = useState(false)
+  const { song, theme, keywords } = content
+  const playTime = getPlayTime(song.lyricStartSec)
   const isFriend = variant === "friend"
 
   useEffect(() => {
@@ -39,7 +44,7 @@ export function ResultScreen({ variant, onFortune, onStart }: Props) {
 
   const handleShare = async () => {
     const url = `${window.location.origin}${window.location.pathname}`
-    if (await copyText(shareText(url))) setToast(true)
+    if (await copyText(shareText(url, content))) setToast(true)
   }
 
   const intro = isFriend ? friendCopy : resultCopy.found
@@ -59,7 +64,7 @@ export function ResultScreen({ variant, onFortune, onStart }: Props) {
 
       <section className="flex items-center gap-4">
         <div className="flex size-28 shrink-0 items-center justify-center border-2 border-foreground text-xs">
-          {song.coverLabel}
+          {resultCopy.coverLabel}
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="font-serif text-2xl font-extrabold text-balance">{song.title}</h1>
@@ -74,19 +79,19 @@ export function ResultScreen({ variant, onFortune, onStart }: Props) {
 
       <section className="flex flex-col gap-2 border-t-2 border-foreground pt-3">
         <h2 className="text-xs font-semibold text-foreground">{resultCopy.playLabel}</h2>
-        <AsciiTime time={song.playTime} label={song.playTimeAria} />
-        <p className="text-base font-semibold">{song.playTimeText}</p>
+        <AsciiTime time={playTime.clock} label={playTime.spoken} />
+        <p className="text-base font-semibold">{playTime.text}</p>
         <div className="flex flex-col text-sm leading-relaxed text-foreground">
           <p>{resultCopy.playGuide}</p>
-          <p>{resultCopy.lyricGuide}</p>
+          <p>{resultCopy.lyricGuide(playTime.lyricAt)}</p>
         </div>
       </section>
 
       <section className="flex flex-col gap-2 border-t-2 border-foreground pt-3">
-        <p className="font-serif text-lg font-extrabold text-pretty">{resultCopy.oneLine}</p>
+        <p className="font-serif text-lg font-extrabold text-pretty">{theme.oneLine}</p>
         <p className="flex gap-3 text-sm font-semibold">
-          {resultCopy.keywords.map((k) => (
-            <span key={k}>{k}</span>
+          {keywords.map((k) => (
+            <span key={k}>#{k}</span>
           ))}
         </p>
       </section>

@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react"
 import { birthErrors, brand, defaultFace, inputCopy, timeError, type SheepFace } from "@/lib/content"
+import { checkBirth } from "@/lib/birth"
+import type { BirthDate, BirthTime } from "@/lib/saju"
 import { cn } from "@/lib/utils"
 import { AsciiSheep } from "./AsciiSheep"
 import { PressButton } from "./PressButton"
@@ -11,30 +13,21 @@ type BirthError = (typeof birthErrors)[keyof typeof birthErrors]
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"))
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"))
 
-function validateBirth(value: string): BirthError | null {
-  if (!/^\d{8}$/.test(value)) return birthErrors.length
-  const y = Number(value.slice(0, 4))
-  const m = Number(value.slice(4, 6))
-  const d = Number(value.slice(6, 8))
-  if (y < 1900) return birthErrors.tooOld
-  const date = new Date(y, m - 1, d)
-  if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) {
-    return birthErrors.invalid
-  }
-  const now = new Date()
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  if (date > today) return birthErrors.future
-  return null
+export type InputValue = { birth: string; hour: string; minute: string; unknownTime: boolean }
+export const emptyInput: InputValue = { birth: "", hour: "", minute: "", unknownTime: false }
+
+type Props = {
+  value: InputValue
+  onChange: (value: InputValue) => void
+  onSubmit: (birth: BirthDate, time: BirthTime | null) => void
 }
 
 const fieldBase =
   "min-h-13 w-full border-2 border-foreground bg-background px-3 text-base text-foreground placeholder:text-foreground/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 
-export function InputScreen({ onSubmit }: { onSubmit: () => void }) {
-  const [birth, setBirth] = useState("")
-  const [hour, setHour] = useState("")
-  const [minute, setMinute] = useState("")
-  const [unknownTime, setUnknownTime] = useState(false)
+export function InputScreen({ value, onChange, onSubmit }: Props) {
+  const { birth, hour, minute, unknownTime } = value
+  const update = (patch: Partial<InputValue>) => onChange({ ...value, ...patch })
   const [birthErr, setBirthErr] = useState<BirthError | null>(null)
   const [timeErr, setTimeErr] = useState(false)
 
@@ -42,11 +35,12 @@ export function InputScreen({ onSubmit }: { onSubmit: () => void }) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
-    const bErr = validateBirth(birth)
+    const check = checkBirth(birth)
     const tErr = !unknownTime && (hour === "" || minute === "")
-    setBirthErr(bErr)
+    setBirthErr(check.ok ? null : birthErrors[check.error])
     setTimeErr(tErr)
-    if (!bErr && !tErr) onSubmit()
+    if (!check.ok || tErr) return
+    onSubmit(check.birth, unknownTime ? null : { hour: Number(hour), minute: Number(minute) })
   }
 
   return (
@@ -81,7 +75,7 @@ export function InputScreen({ onSubmit }: { onSubmit: () => void }) {
             maxLength={8}
             placeholder="19950315"
             value={birth}
-            onChange={(e) => setBirth(e.target.value.replace(/\D/g, "").slice(0, 8))}
+            onChange={(e) => update({ birth: e.target.value.replace(/\D/g, "").slice(0, 8) })}
             aria-invalid={birthErr ? true : undefined}
             aria-describedby="birth-help"
             className={cn(fieldBase, "font-mono tracking-widest")}
@@ -108,7 +102,7 @@ export function InputScreen({ onSubmit }: { onSubmit: () => void }) {
                 aria-label="시"
                 value={hour}
                 disabled={unknownTime}
-                onChange={(e) => setHour(e.target.value)}
+                onChange={(e) => update({ hour: e.target.value })}
                 aria-invalid={timeErr ? true : undefined}
                 aria-describedby="time-help"
                 className={cn(fieldBase, "appearance-none text-center font-mono")}
@@ -127,7 +121,7 @@ export function InputScreen({ onSubmit }: { onSubmit: () => void }) {
                 aria-label="분"
                 value={minute}
                 disabled={unknownTime}
-                onChange={(e) => setMinute(e.target.value)}
+                onChange={(e) => update({ minute: e.target.value })}
                 aria-invalid={timeErr ? true : undefined}
                 aria-describedby="time-help"
                 className={cn(fieldBase, "appearance-none text-center font-mono")}
@@ -144,7 +138,7 @@ export function InputScreen({ onSubmit }: { onSubmit: () => void }) {
               type="button"
               aria-pressed={unknownTime}
               onClick={() => {
-                setUnknownTime((v) => !v)
+                update({ unknownTime: !unknownTime })
                 setTimeErr(false)
               }}
               className={cn(

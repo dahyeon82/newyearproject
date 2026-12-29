@@ -3,26 +3,25 @@
 import { useEffect, useEffectEvent, useState } from "react"
 import { countingCopy } from "@/lib/content"
 
-export function CountingSheep({ paused, onDone }: { paused: boolean; onDone: () => void }) {
+export function CountingSheep({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState(0)
   const finish = useEffectEvent(() => onDone())
 
   useEffect(() => {
     const tick = setInterval(() => setStep((s) => s + 1), countingCopy.stepMs)
-    if (paused) return () => clearInterval(tick)
     const done = setTimeout(() => finish(), countingCopy.totalMs)
     return () => {
       clearInterval(tick)
       clearTimeout(done)
     }
-  }, [paused])
+  }, [])
 
   const status = countingCopy.status[step % countingCopy.status.length]
 
   return (
     <button
       type="button"
-      onClick={paused ? undefined : onDone}
+      onClick={onDone}
       aria-busy="true"
       className="flex flex-1 cursor-default flex-col items-center justify-center gap-8 py-16 text-center focus:outline-none"
     >

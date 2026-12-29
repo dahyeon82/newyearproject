@@ -1,14 +1,11 @@
-import { FirstSongApp } from '@/components/FirstSongApp'
-import { VIEWS, type View } from '@/lib/content'
+import { FirstSongApp } from "@/components/FirstSongApp"
+import { getSongContent, parseSongNumber } from "@/lib/data"
 
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string | string[] }>
+  searchParams: Promise<{ s?: string | string[] }>
 }) {
-  const { view } = await searchParams
-  const initialView: View =
-    typeof view === 'string' && (VIEWS as readonly string[]).includes(view) ? (view as View) : 'input'
-
-  return <FirstSongApp key={initialView} initialView={initialView} />
+  const number = parseSongNumber((await searchParams).s)
+  return <FirstSongApp friend={number === null ? null : await getSongContent(number)} />
 }

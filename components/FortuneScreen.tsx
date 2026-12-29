@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react"
 import { fortuneCopy } from "@/lib/content"
+import type { SongContent } from "@/lib/data"
+import type { Saju } from "@/lib/saju"
 import { PressButton } from "./PressButton"
 
 const TEETH = 24
@@ -21,7 +23,9 @@ const clipStyle = { "--receipt-clip": receiptClip() } as CSSProperties
 
 const Divider = () => <hr className="border-0 border-t-2 border-dashed border-primary-foreground" />
 
-export function FortuneScreen({ onBack }: { onBack: () => void }) {
+type Props = { saju: Saju; content: SongContent; onBack: () => void }
+
+export function FortuneScreen({ saju, content, onBack }: Props) {
   return (
     <div className="flex flex-1 flex-col gap-5 py-6">
       <article
@@ -32,14 +36,14 @@ export function FortuneScreen({ onBack }: { onBack: () => void }) {
           <h1 className="text-center text-base font-semibold tracking-wide">{fortuneCopy.title}</h1>
           <div className="flex justify-between text-xs">
             <span>{fortuneCopy.issuer}</span>
-            <span className="font-mono">{fortuneCopy.number}</span>
+            <span className="font-mono">No. {String(saju.number).padStart(3, "0")}</span>
           </div>
         </header>
 
         <Divider />
 
         <p className="py-2 text-center font-serif text-2xl leading-snug font-extrabold text-balance">
-          {fortuneCopy.headline}
+          {content.theme.oneLine}
         </p>
 
         <Divider />
@@ -58,18 +62,20 @@ export function FortuneScreen({ onBack }: { onBack: () => void }) {
 
         <section className="flex flex-col gap-1">
           <h2 className="text-sm font-semibold">{fortuneCopy.reasonLabel}</h2>
-          <p className="font-serif text-base leading-relaxed font-extrabold">{fortuneCopy.reason}</p>
+          <p className="font-serif text-base leading-relaxed font-extrabold">{content.song.reason}</p>
         </section>
 
         <Divider />
 
         <section className="flex flex-col gap-1 text-xs">
-          <p>{fortuneCopy.saju}</p>
+          <p>
+            {fortuneCopy.sajuLabel} {saju.pillars.join(" ")}
+          </p>
           <p className="flex flex-wrap items-center gap-x-2">
-            {fortuneCopy.elements.map((el) => (
+            {fortuneCopy.elements.map((el, i) => (
               <span key={el.name} className="flex items-center gap-1">
                 <span>{el.name}</span>
-                <span className="ascii font-bold">{el.bar}</span>
+                <span>{el.emoji.repeat(saju.elements[i]) || "-"}</span>
               </span>
             ))}
           </p>

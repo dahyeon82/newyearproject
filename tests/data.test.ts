@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { existsSync } from "node:fs"
 import { test } from "node:test"
 import { fallbackFortunes } from "../lib/data/fallback-fortunes.ts"
-import { getFallbackFortune, getKeywords, getSong, getTheme, isSongNumber, pickByNumber } from "../lib/data/index.ts"
+import { getFallbackFortune, getKeywords, getSong, getTheme, isSongNumber, parseSongNumber, pickByNumber } from "../lib/data/index.ts"
 import { songs } from "../lib/data/songs.ts"
 import { powers, themes } from "../lib/data/themes.ts"
 import { getPlayTime } from "../lib/play-time.ts"
@@ -58,4 +58,12 @@ test("빈 번호는 같은 주제에서 가장 작은 번호로 대신한다", (
 test("주제와 키워드가 번호에 맞는다", async () => {
   assert.equal((await getTheme(10)).oneLine, "좋아하는 일이 꽃을 피우는 해")
   assert.deepEqual(await getKeywords(10), songs.length === 50 ? ["즐거움", "소망"] : ["즐거움"])
+})
+
+test("주소의 번호는 1~50만 받는다", () => {
+  assert.equal(parseSongNumber("1"), 1)
+  assert.equal(parseSongNumber("50"), 50)
+  for (const s of ["0", "51", "abc", "", "1.5", "-1", " 10", "100", undefined, ["10", "11"]]) {
+    assert.equal(parseSongNumber(s), null)
+  }
 })

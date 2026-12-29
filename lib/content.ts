@@ -1,5 +1,4 @@
-export const VIEWS = ["input", "counting", "result", "friend", "fortune"] as const
-export type View = (typeof VIEWS)[number]
+import type { SongContent } from "./data"
 
 export const brand = {
   name: "새해 첫 곡",
@@ -44,24 +43,13 @@ export const countingCopy = {
   stepMs: 500,
 }
 
-export const song = {
-  title: "(제목)",
-  artist: "(가수)",
-  lyric: "(가사 한 소절)",
-  coverLabel: "앨범 표지",
-  playTime: "11:58:47",
-  playTimeAria: "밤 11시 58분 47초",
-  playTimeText: "12월 31일 밤 11시 58분 47초",
-}
-
 export const resultCopy = {
   found: { sheep: "@(^.^)@", text: "찾았양. 올해는 이 곡이양." },
+  coverLabel: "앨범 표지",
   lyricLabel: "자정에 들릴 가사",
   playLabel: "재생 시작 시각",
   playGuide: "평소 쓰는 음악 앱에서 앨범 음원을 이 시각에 재생하세요.",
-  lyricGuide: "1분 13초에 나오는 가사가 자정에 들려요.",
-  oneLine: "좋아하는 일이 꽃을 피우는 해",
-  keywords: ["#즐거움", "#소망"],
+  lyricGuide: (lyricAt: string) => `${lyricAt}에 나오는 가사가 자정에 들려요.`,
   fortuneButton: "2027년 운세 자세히 보기",
   shareButton: "공유하기",
   toast: "복사했양. 붙여넣기만 하면 돼양.",
@@ -74,20 +62,18 @@ export const friendCopy = {
   button: "나도 내 첫 곡 보기",
 }
 
-export const shareText = (serviceUrl: string) =>
+export const shareText = (serviceUrl: string, { number, song, theme }: SongContent) =>
   [
     "@(^.^)@ 난 새해 첫 곡으로?",
     `${song.artist} '${song.title}' 듣는 선택을 해버려`,
     "",
-    `올해 한 줄 운세: ${resultCopy.oneLine}`,
-    `너의 첫 곡도 확인해봐 -> ${serviceUrl}?s=10`,
+    `올해 한 줄 운세: ${theme.oneLine}`,
+    `너의 첫 곡도 확인해봐 -> ${serviceUrl}?s=${number}`,
   ].join("\n")
 
 export const fortuneCopy = {
   title: "2027년 운세 영수증",
   issuer: "발행: 첫곡양",
-  number: "No. 010",
-  headline: "좋아하는 일이 꽃을 피우는 해",
   sections: [
     {
       label: "[미래]",
@@ -98,14 +84,13 @@ export const fortuneCopy = {
   ],
   aiNote: "AI가 쓴 운세예요",
   reasonLabel: "이 노래가 첫 곡인 이유",
-  reason: "좋아하는 마음이 새해의 첫 소리였으면 해서요.",
-  saju: "내 사주 을해 기묘 을사 갑신",
+  sajuLabel: "내 사주",
   elements: [
-    { name: "목", bar: "####" },
-    { name: "화", bar: "#" },
-    { name: "토", bar: "#" },
-    { name: "금", bar: "#" },
-    { name: "수", bar: "#" },
+    { name: "목", emoji: "🌳" },
+    { name: "화", emoji: "🔥" },
+    { name: "토", emoji: "⛰️" },
+    { name: "금", emoji: "🪙" },
+    { name: "수", emoji: "💧" },
   ],
   totals: [
     { label: "합계", value: "2027년 1개" },

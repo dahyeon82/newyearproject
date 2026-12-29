@@ -1,36 +1,84 @@
 "use client"
 
-import { useState } from "react"
-import type { View } from "@/lib/content"
-import { InputScreen } from "./InputScreen"
+import { useEffect, useState } from "react"
+import { isMinor } from "@/lib/birth"
+import { getSongContent, type SongContent } from "@/lib/data"
+import { calculateSaju, type BirthDate, type BirthTime, type Saju } from "@/lib/saju"
 import { CountingSheep } from "./CountingSheep"
-import { ResultScreen } from "./ResultScreen"
 import { FortuneScreen } from "./FortuneScreen"
+import { emptyInput, InputScreen } from "./InputScreen"
+import { ResultScreen } from "./ResultScreen"
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+type Screen = "input" | "friend" | "result" | "fortune"
 
-export function FirstSongApp({ initialView }: { initialView: View }) {
-  const [view, setView] = useState<View>(initialView)
-  const [countingPaused, setCountingPaused] = useState(initialView === "counting")
+/** 브라우저 메모리에만 둔다. 주소, 방문 기록, 저장소에 넣지 않는다. (NF-1) */
+type Result = { saju: Saju; isMinor: boolean; content: SongContent }
 
-  const go = (next: View) => {
-    setView(next)
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+// 방문 기록에는 화면 이름만 더한다. Next.js가 넣어 둔 값은 그대로 둔다.
+const withScreen = (screen: Screen) => ({ ...window.history.state, screen })
+
+export function FirstSongApp({ friend }: { friend: SongContent | null }) {
+  const firstScreen: Screen = friend ? "friend" : "input"
+  const [screen, setScreen] = useState<Screen>(firstScreen)
+  const [counting, setCounting] = useState(false)
+  const [input, setInput] = useState(emptyInput)
+  const [result, setResult] = useState<Result | null>(null)
+
+  // 새로고침하면 결과가 없으므로 지금 기록을 첫 화면으로 고쳐 쓴다.
+  useEffect(() => {
+    window.history.replaceState(withScreen(firstScreen), "")
+  }, [firstScreen])
+
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      let next: Screen = event.state?.screen ?? firstScreen
+      if ((next === "result" || next === "fortune") && !result) {
+        next = "input"
+        window.history.replaceState(withScreen(next), "")
+      }
+      setCounting(false)
+      setScreen(next)
+    }
+    window.addEventListener("popstate", handlePopState)
+    return () => window.removeEventListener("popstate", handlePopState)
+  }, [firstScreen, result])
+
+  useEffect(() => {
     window.scrollTo({ top: 0 })
+  }, [screen, counting])
+
+  const push = (next: Screen) => {
+    window.history.pushState(withScreen(next), "")
+    setScreen(next)
   }
 
-  const handleSubmit = () => {
-    setCountingPaused(false)
-    go(prefersReducedMotion() ? "result" : "counting")
+  const handleSubmit = async (birth: BirthDate, time: BirthTime | null) => {
+    const saju = calculateSaju(birth, time)
+    const content = await getSongContent(saju.number)
+    setResult({ saju, isMinor: isMinor(birth), content })
+    // 양 세기는 결과 화면 위에 잠깐 보여줄 뿐이라 방문 기록에 남지 않는다.
+    setCounting(!prefersReducedMotion())
+    push("result")
+  }
+
+  const handleStart = () => {
+    window.history.replaceState(withScreen("input"), "", window.location.pathname)
+    setScreen("input")
   }
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-4">
-      {view === "input" && <InputScreen onSubmit={handleSubmit} />}
-      {view === "counting" && <CountingSheep paused={countingPaused} onDone={() => go("result")} />}
-      {view === "result" && <ResultScreen variant="self" onFortune={() => go("fortune")} />}
-      {view === "friend" && <ResultScreen variant="friend" onStart={() => go("input")} />}
-      {view === "fortune" && <FortuneScreen onBack={() => go("result")} />}
+      {screen === "input" && <InputScreen value={input} onChange={setInput} onSubmit={handleSubmit} />}
+      {screen === "friend" && friend && <ResultScreen variant="friend" content={friend} onStart={handleStart} />}
+      {screen === "result" && result && counting && <CountingSheep onDone={() => setCounting(false)} />}
+      {screen === "result" && result && !counting && (
+        <ResultScreen variant="self" content={result.content} onFortune={() => push("fortune")} />
+      )}
+      {screen === "fortune" && result && (
+        <FortuneScreen saju={result.saju} content={result.content} onBack={() => window.history.back()} />
+      )}
     </main>
   )
 }
