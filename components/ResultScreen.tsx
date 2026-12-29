@@ -1,29 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { friendCopy, inputCopy, resultCopy, shareText } from "@/lib/content"
 import type { SongContent } from "@/lib/data"
 import { getPlayTime } from "@/lib/play-time"
+import { shareOrCopy } from "@/lib/share"
 import { AsciiTime } from "./AsciiTime"
 import { PressButton } from "./PressButton"
-
-async function copyText(text: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    const area = document.createElement("textarea")
-    area.value = text
-    area.setAttribute("readonly", "")
-    area.style.position = "fixed"
-    area.style.opacity = "0"
-    document.body.appendChild(area)
-    area.select()
-    const ok = document.execCommand("copy")
-    area.remove()
-    return ok
-  }
-}
 
 type Props = { content: SongContent } & (
   | { variant: "self"; onFortune: () => void; onStart?: never }
@@ -34,6 +17,8 @@ export function ResultScreen({ variant, content, onFortune, onStart }: Props) {
   const [toast, setToast] = useState(false)
   const { song, theme, keywords } = content
   const playTime = getPlayTime(song.lyricStartSec)
+  const [manualText, setManualText] = useState<string | null>(null)
+  const manualRef = useRef<HTMLElement>(null)
   const isFriend = variant === "friend"
 
   useEffect(() => {
@@ -42,9 +27,15 @@ export function ResultScreen({ variant, content, onFortune, onStart }: Props) {
     return () => clearTimeout(t)
   }, [toast])
 
+  useEffect(() => {
+    if (manualText) manualRef.current?.scrollIntoView({ block: "nearest" })
+  }, [manualText])
+
   const handleShare = async () => {
-    const url = `${window.location.origin}${window.location.pathname}`
-    if (await copyText(shareText(url, content))) setToast(true)
+    const text = shareText(`${window.location.origin}${window.location.pathname}`, content)
+    const outcome = await shareOrCopy(text)
+    if (outcome === "copied") setToast(true)
+    setManualText(outcome === "manual" ? text : null)
   }
 
   const intro = isFriend ? friendCopy : resultCopy.found
@@ -120,6 +111,12 @@ export function ResultScreen({ variant, content, onFortune, onStart }: Props) {
             <PressButton onClick={handleShare} className="text-lg">
               {resultCopy.shareButton}
             </PressButton>
+            {manualText && (
+              <section ref={manualRef} role="status" className="flex flex-col gap-2 text-sm leading-relaxed">
+                <p>{resultCopy.manualCopyGuide}</p>
+                <p className="border-2 border-foreground p-3 break-all whitespace-pre-wrap select-all">{manualText}</p>
+              </section>
+            )}
           </>
         )}
       </div>
@@ -127,6 +124,9 @@ export function ResultScreen({ variant, content, onFortune, onStart }: Props) {
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 flex justify-center px-4">
         {toast && (
           <p className="animate-toast-in w-full max-w-[398px] border-2 border-primary-foreground bg-primary px-4 py-3 text-center text-sm font-semibold text-primary-foreground">
+            <span aria-hidden="true" className="ascii inline">
+              {resultCopy.toastSheep}
+            </span>{" "}
             {resultCopy.toast}
           </p>
         )}

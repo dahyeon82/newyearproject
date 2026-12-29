@@ -65,6 +65,8 @@ export const resultCopy = {
   lyricGuide: (lyricAt: string) => `${lyricAt}에 나오는 가사가 자정에 들려요.`,
   fortuneButton: "2027년 운세 자세히 보기",
   shareButton: "공유하기",
+  manualCopyGuide: "아래 문구를 길게 눌러 복사해주세요.",
+  toastSheep: "@(^.^)@",
   toast: "복사했양. 붙여넣기만 하면 돼양.",
 }
 
