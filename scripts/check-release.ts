@@ -13,5 +13,5 @@ const left = {
 for (const [name, ids] of Object.entries(left)) {
   console.log(ids.length ? `[남음] ${name}: ${ids.join(", ")}번` : `[통과] ${name} 없음`)
 }
-console.log(`곡 ${songs.length}/50, 대비용 글 ${fallbackFortunes.length}/50`)
+console.log(`곡 ${songs.length}/50, 대비용 글 ${fallbackFortunes.length}/10`)
 if (Object.values(left).some((ids) => ids.length)) process.exitCode = 1
