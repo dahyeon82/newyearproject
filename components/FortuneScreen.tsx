@@ -3,6 +3,9 @@ import { fortuneCopy, homeButton } from "@/lib/content"
 import type { SongContent } from "@/lib/data"
 import type { FortuneBody } from "@/lib/fortune-client"
 import type { Saju } from "@/lib/saju"
+import { cn } from "@/lib/utils"
+import { AsciiSheep } from "./AsciiSheep"
+import { Barcode } from "./Barcode"
 import { PressButton } from "./PressButton"
 
 const TEETH = 24
@@ -24,6 +27,16 @@ const clipStyle = { "--receipt-clip": receiptClip() } as CSSProperties
 
 /** 문장이 끝나는 곳에서 나눈다. */
 const splitSentences = (text: string) => text.replace(/([.!?])\s+/g, "$1\n").split("\n")
+
+const Sentences = ({ text, className }: { text: string; className: string }) => (
+  <p className={cn("flex flex-col leading-relaxed", className)}>
+    {splitSentences(text).map((sentence, i) => (
+      <span key={i} className="text-balance">
+        {sentence}
+      </span>
+    ))}
+  </p>
+)
 
 const Divider = () => <hr className="border-0 border-t-2 border-dashed border-primary-foreground" />
 
@@ -54,11 +67,16 @@ export function FortuneScreen({ saju, content, fortune, onBack, onHome }: Props)
         <Divider />
 
         <section aria-live="polite" aria-busy={!fortune} className="flex flex-col gap-3">
-          {!fortune && <p className="py-6 text-center text-sm">{fortuneCopy.waiting}</p>}
+          {!fortune && (
+            <div className="flex flex-col items-center gap-3 py-4 text-sm">
+              <AsciiSheep className="h-[51px] w-[66px]" />
+              <p>{fortuneCopy.waiting}</p>
+            </div>
+          )}
           {fortune && fortuneCopy.sections.map((s) => (
             <div key={s.label} className="flex flex-col gap-1">
               <h2 className="text-sm font-semibold">{s.label}</h2>
-              <p className="text-sm leading-relaxed">{fortune[s.key]}</p>
+              <Sentences text={fortune[s.key]} className="gap-0.5 text-sm" />
             </div>
           ))}
           {fortune && <p className="text-right text-xs">{fortuneCopy.aiNote}</p>}
@@ -68,13 +86,7 @@ export function FortuneScreen({ saju, content, fortune, onBack, onHome }: Props)
 
         <section className="flex flex-col gap-1">
           <h2 className="text-sm font-semibold">{fortuneCopy.reasonLabel}</h2>
-          <p className="flex flex-col gap-1 text-base leading-relaxed font-semibold">
-            {splitSentences(content.song.reason).map((sentence) => (
-              <span key={sentence} className="text-balance">
-                {sentence}
-              </span>
-            ))}
-          </p>
+          <Sentences text={content.song.reason} className="gap-1 text-base font-semibold" />
         </section>
 
         <Divider />
@@ -107,15 +119,7 @@ export function FortuneScreen({ saju, content, fortune, onBack, onHome }: Props)
 
         <Divider />
 
-        <div className="@container">
-          <pre
-            aria-hidden="true"
-            className="ascii text-center font-bold"
-            style={{ fontSize: `min(20px, calc(100cqw / ${(fortuneCopy.barcode.length * 0.62).toFixed(2)}))` }}
-          >
-            {fortuneCopy.barcode}
-          </pre>
-        </div>
+        <Barcode />
       </article>
 
       <div className="flex flex-col gap-3">

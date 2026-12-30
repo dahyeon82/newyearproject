@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from "react"
 import { countingCopy } from "@/lib/content"
+import { SheepScene } from "./SheepScene"
 
 export function CountingSheep({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState(0)
@@ -22,19 +23,9 @@ export function CountingSheep({ onDone }: { onDone: () => void }) {
     <button
       type="button"
       onClick={onDone}
-      className="flex flex-1 cursor-default flex-col items-center justify-center gap-8 py-16 text-center focus:outline-none"
+      className="flex flex-1 cursor-default flex-col items-center justify-center gap-8 overflow-x-clip py-16 text-center focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground"
     >
-      <div aria-hidden="true" className="flex w-full flex-col items-start gap-3 overflow-hidden">
-        {countingCopy.sheep.map((s, i) => (
-          <pre
-            key={i}
-            className="ascii animate-sheep-hop text-2xl font-bold"
-            style={{ animationDelay: `${i * 0.4}s`, marginLeft: `${i * 18}%` }}
-          >
-            {s}
-          </pre>
-        ))}
-      </div>
+      <SheepScene />
       <p className="font-display text-xl">
         {countingCopy.counts.map((c, i) => (
           <span key={c} className="animate-fade-in" style={{ animationDelay: `${i * 0.4 + 0.2}s` }}>

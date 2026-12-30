@@ -1,17 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { JetBrains_Mono } from 'next/font/google'
 import { metaCopy } from '@/lib/content'
 import './globals.css'
-
-const jetbrains = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-jetbrains',
-  // 글꼴이 늦거나 막혀도 글자 그림이 깨지지 않게 고정폭 글꼴로만 대신한다.
-  adjustFontFallback: false,
-  fallback: ['ui-monospace', 'Menlo', 'Consolas', 'monospace'],
-})
 
 export const metadata: Metadata = {
   title: metaCopy.title,
@@ -34,10 +24,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html
-      lang="ko"
-      className={`bg-background ${jetbrains.variable}`}
-    >
+    <html lang="ko" className="bg-background">
       <body className="bg-background font-sans text-foreground antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}

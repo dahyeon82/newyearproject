@@ -52,7 +52,6 @@ export const timeError: SheepLine = { message: "시각을 고르거나 '몰라�
 export const unknownTimeCheer: SheepLine = { message: "몰라도 괜찮양. 그래도 딱 한 곡 나와양.", face: happy }
 
 export const countingCopy = {
-  sheep: ["@(o.o)@", "@(o.o)@", "@(-.-)@ zZ"],
   counts: ["양 한 마리...", "양 두 마리...", "양 세..."],
   status: ["태어난 날 확인하는 중", "사주 글자 세는 중", "딱 한 곡 고르는 중"],
   totalMs: 1500,
@@ -60,7 +59,7 @@ export const countingCopy = {
 }
 
 export const resultCopy = {
-  found: { sheep: "@(^.^)@", text: "찾았양. 올해는 이 곡이양." },
+  found: { expression: "smile", text: "찾았양. 올해는 이 곡이양." } as const,
   lyricLabel: "자정에 들릴 가사",
   playLabel: "재생 시작 시각",
   playGuide: "평소 쓰는 음악 앱에서 앨범 음원을 이 시각에 재생하세요.",
@@ -68,13 +67,13 @@ export const resultCopy = {
   fortuneButton: "2027년 운세 자세히 보기",
   shareButton: "공유하기",
   manualCopyGuide: "아래 문구를 길게 눌러 복사해주세요.",
-  toastSheep: "@(^.^)@",
+  toastExpression: "smile" as const,
   toast: "복사했양. 붙여넣기만 하면 돼양.",
 }
 
 export const friendCopy = {
   banner: "친구의 새해 첫 곡이에요",
-  sheep: "@(o.o)@",
+  expression: "default" as const,
   text: "친구는 벌써 골랐양. 넌?",
   button: "나도 내 첫 곡 보기",
 }
@@ -112,7 +111,6 @@ export const fortuneCopy = {
     { label: "결제 수단", value: "새해 의지" },
     { label: "교환·환불", value: "똑같이 넣으면 똑같양" },
   ],
-  barcode: "|| ||| | |||| || | ||| || |||| | |||",
   back: "내 첫 곡으로 돌아가기",
   disclaimer: "운세는 새해를 즐겁게 여는 재미로 봐주세요.",
 }

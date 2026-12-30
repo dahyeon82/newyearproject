@@ -10,6 +10,9 @@
   font-display: swap;
 }
 
+/* 키가 작은 화면. 주요 버튼이 첫 화면에 보이도록 그림과 간격만 줄인다. */
+@custom-variant short (@media (max-height: 720px));
+
 @theme inline {
   --color-background: #b50f24;
   --color-foreground: #ffffff;
@@ -18,7 +21,6 @@
 
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', system-ui, sans-serif;
   --font-display: 'YeogiOttaeJalnan', var(--font-sans);
-  --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
 
   --radius: 0;
 }
@@ -40,37 +42,35 @@ body {
   overflow-wrap: anywhere;
 }
 
-.ascii {
-  font-family: var(--font-mono);
-  white-space: pre;
-  line-height: 1.1;
-  font-variant-ligatures: none;
-  font-feature-settings: 'liga' 0, 'calt' 0;
-  margin: 0;
-}
-
-.ascii-time {
-  /* 가사보다 눈에 덜 띄게 너비의 70%만 쓴다. */
-  font-size: calc(70cqw / 23.6);
-  font-weight: 700;
-}
-
 .receipt-edge {
   clip-path: var(--receipt-clip);
 }
 
-@keyframes sheep-hop {
+/* 양 세기. 이동 거리는 양 한 마리 크기를 기준으로 한 비율이다. */
+@keyframes sheep-over {
   0% {
-    transform: translateX(110vw);
-    opacity: 0;
+    transform: translateX(-409%);
   }
-  60% {
-    transform: translateX(-6px) translateY(-10px);
-    opacity: 1;
+  35% {
+    transform: translateX(-264%);
   }
-  100% {
-    transform: translateX(0) translateY(0);
-    opacity: 1;
+  65% {
+    transform: translate(-127%, -94%);
+  }
+}
+
+@keyframes sheep-jump {
+  0% {
+    transform: translate(-273%, 88%);
+  }
+  50% {
+    transform: translate(-109%, 88%);
+  }
+}
+
+@keyframes sheep-walk {
+  from {
+    transform: translateX(-182%);
   }
 }
 
@@ -94,8 +94,16 @@ body {
   }
 }
 
-.animate-sheep-hop {
-  animation: sheep-hop 0.45s ease-out both;
+.animate-sheep-over {
+  animation: sheep-over 0.6s ease-out both;
+}
+
+.animate-sheep-jump {
+  animation: sheep-jump 0.45s 0.45s ease-out both;
+}
+
+.animate-sheep-walk {
+  animation: sheep-walk 0.4s 0.9s ease-out both;
 }
 
 .animate-fade-in {
@@ -107,7 +115,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-sheep-hop,
+  .animate-sheep-over,
+  .animate-sheep-jump,
+  .animate-sheep-walk,
   .animate-fade-in,
   .animate-toast-in {
     animation: none;

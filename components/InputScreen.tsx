@@ -29,7 +29,7 @@ type Props = {
 }
 
 const fieldBase =
-  "min-h-13 w-full border-2 border-foreground bg-background px-3 text-base text-foreground placeholder:text-foreground/80 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  "min-h-13 w-full border-2 border-foreground bg-background px-3 text-base text-foreground placeholder:text-foreground/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 
 export function InputScreen({ value, onChange, onSubmit }: Props) {
   const { birth, hour, minute, unknownTime } = value
@@ -68,14 +68,15 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6 py-4">
+    <div className="flex flex-1 flex-col gap-6 py-4 short:gap-4">
       <header className="flex items-center justify-between border-b-2 border-foreground pb-3">
         <h1 className="font-display text-xl">{brand.name}</h1>
         <span className="text-base font-bold">{brand.year}</span>
       </header>
 
       <section className="flex flex-col items-center gap-4">
-        <AsciiSheep eyes={face.eyes} mouth={face.mouth} className="text-[19px] font-bold" />
+        {/* 말풍선이 숨으면 양이 그 자리까지 가운데로 내려온다. (말풍선 53px + 간격 16px)의 절반이다. */}
+        <AsciiSheep eyes={face.eyes} mouth={face.mouth} className={cn(line && "translate-y-[35px]")} />
         {/* 자리는 남겨 둔다. 없애면 오류가 날 때 입력칸이 움직인다. */}
         <div
           className={cn("relative w-full border-2 border-foreground px-4 py-3 text-center", line && "invisible")}
@@ -88,7 +89,7 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
         </div>
       </section>
 
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-6 short:gap-4">
         <div className="flex flex-col gap-2">
           <label htmlFor="birth" className="text-sm font-semibold">
             {inputCopy.birthLabel}
