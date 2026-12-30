@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { isMinor } from "@/lib/birth"
 import { getSongContent, type SongContent } from "@/lib/data"
 import { loadFortune, type FortuneBody } from "@/lib/fortune-client"
@@ -46,8 +46,14 @@ export function FirstSongApp({ friend }: { friend: SongContent | null }) {
     return () => window.removeEventListener("popstate", handlePopState)
   }, [firstScreen, result])
 
+  // 화면이 바뀌면 맨 위로 올리고, 화면 읽기가 새 화면부터 읽도록 초점을 옮긴다.
+  const mainRef = useRef<HTMLElement>(null)
+  const shown = useRef({ screen, counting })
   useEffect(() => {
+    if (shown.current.screen === screen && shown.current.counting === counting) return
+    shown.current = { screen, counting }
     window.scrollTo({ top: 0 })
+    mainRef.current?.focus({ preventScroll: true })
   }, [screen, counting])
 
   const push = (next: Screen) => {
@@ -74,7 +80,7 @@ export function FirstSongApp({ friend }: { friend: SongContent | null }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-4">
+    <main ref={mainRef} tabIndex={-1} className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-4 outline-none">
       {screen === "input" && <InputScreen value={input} onChange={setInput} onSubmit={handleSubmit} />}
       {screen === "friend" && friend && <ResultScreen variant="friend" content={friend} onStart={handleStart} />}
       {screen === "result" && result && counting && <CountingSheep onDone={() => setCounting(false)} />}

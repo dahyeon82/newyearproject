@@ -58,7 +58,6 @@ export const countingCopy = {
 
 export const resultCopy = {
   found: { sheep: "@(^.^)@", text: "찾았양. 올해는 이 곡이양." },
-  coverLabel: "앨범 표지",
   lyricLabel: "자정에 들릴 가사",
   playLabel: "재생 시작 시각",
   playGuide: "평소 쓰는 음악 앱에서 앨범 음원을 이 시각에 재생하세요.",
@@ -116,6 +115,6 @@ export const fortuneCopy = {
 }
 
 export const metaCopy = {
-  title: "새해 첫 곡 2027",
-  description: "생일을 넣으면 2027년 새해 첫 곡과 12월 31일 밤 재생 시각, 신년운세를 알려줘요.",
+  title: "새해 첫 곡, 양이 골라줌",
+  description: "생일 넣으면 딱 한 곡 나와요",
 }

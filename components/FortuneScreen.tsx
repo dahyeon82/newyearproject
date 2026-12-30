@@ -78,7 +78,8 @@ export function FortuneScreen({ saju, content, fortune, onBack }: Props) {
             {fortuneCopy.elements.map((el, i) => (
               <span key={el.name} className="flex items-center gap-1">
                 <span>{el.name}</span>
-                <span>{el.emoji.repeat(saju.elements[i]) || "-"}</span>
+                <span aria-hidden="true">{el.emoji.repeat(saju.elements[i]) || "-"}</span>
+                <span className="sr-only">{saju.elements[i]}개</span>
               </span>
             ))}
           </p>

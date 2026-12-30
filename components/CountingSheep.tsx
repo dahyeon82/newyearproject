@@ -22,7 +22,6 @@ export function CountingSheep({ onDone }: { onDone: () => void }) {
     <button
       type="button"
       onClick={onDone}
-      aria-busy="true"
       className="flex flex-1 cursor-default flex-col items-center justify-center gap-8 py-16 text-center focus:outline-none"
     >
       <div aria-hidden="true" className="flex w-full flex-col items-start gap-3 overflow-hidden">

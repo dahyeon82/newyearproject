@@ -29,7 +29,7 @@ type Props = {
 }
 
 const fieldBase =
-  "min-h-13 w-full border-2 border-foreground bg-background px-3 text-base text-foreground placeholder:text-foreground/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  "min-h-13 w-full border-2 border-foreground bg-background px-3 text-base text-foreground placeholder:text-foreground/80 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
 
 export function InputScreen({ value, onChange, onSubmit }: Props) {
   const { birth, hour, minute, unknownTime } = value
