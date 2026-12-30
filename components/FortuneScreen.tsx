@@ -6,6 +6,7 @@ import type { Saju } from "@/lib/saju"
 import { cn } from "@/lib/utils"
 import { AsciiSheep } from "./AsciiSheep"
 import { Barcode } from "./Barcode"
+import { GuestbookLink } from "./GuestbookLink"
 import { PressButton } from "./PressButton"
 
 const TEETH = 24
@@ -45,7 +46,10 @@ type Props = { saju: Saju; content: SongContent; fortune: FortuneBody | null; on
 
 export function FortuneScreen({ saju, content, fortune, onBack, onHome }: Props) {
   return (
-    <div className="flex flex-1 flex-col gap-5 py-6">
+    <div className="flex flex-1 flex-col gap-5 pt-4 pb-6">
+      <div className="flex justify-end">
+        <GuestbookLink />
+      </div>
       <article
         style={clipStyle}
         className="receipt-edge flex flex-col gap-4 bg-primary px-5 pt-8 pb-9 text-primary-foreground"
