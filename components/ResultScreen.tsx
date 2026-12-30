@@ -54,19 +54,8 @@ export function ResultScreen({ variant, content, onFortune, onStart }: Props) {
       </p>
 
       <section className="flex items-center gap-4">
-        {song.cover ? (
-          <img
-            src={song.cover}
-            alt={`${song.title} ${resultCopy.coverLabel}`}
-            width={112}
-            height={112}
-            className="size-28 shrink-0 border-2 border-foreground object-cover"
-          />
-        ) : (
-          <div className="flex size-28 shrink-0 items-center justify-center border-2 border-foreground text-xs">
-            {resultCopy.coverLabel}
-          </div>
-        )}
+        {/* 제목이 바로 옆에 있어 화면 읽기에서는 건너뛴다. */}
+        <img src={song.cover} alt="" width={112} height={112} className="size-28 shrink-0 border-2 border-foreground" />
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="font-serif text-2xl font-extrabold text-balance">{song.title}</h1>
           <p className="text-base">{song.artist}</p>

@@ -19,15 +19,14 @@ test("곡 번호는 1~50이고 겹치지 않는다", () => {
   assert.equal(new Set(songs.map((s) => s.id)).size, songs.length)
 })
 
-test("곡마다 빠진 항목이 없고 표지 파일이 있다", () => {
+test("곡마다 빠진 항목이 없고 그림 파일이 있다", () => {
   for (const song of songs) {
     for (const key of ["artist", "title", "lyric", "reason"] as const) {
       assert.ok(song[key].trim(), `${song.id}번 ${key}`)
     }
     assert.doesNotThrow(() => getPlayTime(song.lyricStartSec), `${song.id}번 가사 시작 시간`)
-    if (song.cover === null) continue // 빠진 표지는 check:release가 알린다
-    assert.match(song.cover, /^\/covers\/\d{2}\.webp$/, `${song.id}번 표지 주소`)
-    assert.ok(existsSync(new URL(`../public${song.cover}`, import.meta.url)), `${song.id}번 표지 파일`)
+    assert.equal(song.cover, `/covers/${String(song.id).padStart(2, "0")}.svg`)
+    assert.ok(existsSync(new URL(`../public${song.cover}`, import.meta.url)), `${song.id}번 그림 파일`)
   }
 })
 
