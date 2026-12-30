@@ -9,7 +9,7 @@ export const songs: Song[] = [
     lyric: "이제 이 세상은 오직 너의 무대",
     lyricStartSec: 103,
     cover: "/covers/05.svg",
-    reason: "새해의 첫 무대만큼은 당신의 목소리로 가득 채워졌으면 해서요.",
+    reason: "새해의 첫 무대만큼은 당신의 목소리로 가득 채워졌으면 해요.",
   },
   {
     id: 7,
@@ -18,7 +18,7 @@ export const songs: Song[] = [
     lyric: "파이팅 해야지 파이팅 해야지 Don't give it up Never give it up yeah",
     lyricStartSec: 60,
     cover: "/covers/07.svg",
-    reason: "새해 첫날부터 신나게 웃었으면 해서요. 지치는 날에는 이 노래가 옆에서 같이 외쳐줄 거예요.",
+    reason: "새해 첫날부터 신나게 웃었으면 해요. 지치는 날에는 이 노래가 옆에서 같이 외쳐줄 거예요.",
   },
   {
     id: 11,
@@ -27,7 +27,7 @@ export const songs: Song[] = [
     lyric: "후회 없게 하는 건 이제 나의 몫이야",
     lyricStartSec: 96,
     cover: "/covers/11.svg",
-    reason: "새해의 시작이 외롭지 않았으면 해서요. 곁의 사람들과 나란히 웃는 날이 많기를 바라요.",
+    reason: "새해의 시작이 외롭지 않았으면 해요. 곁의 사람들과 나란히 웃는 날이 많기를 바라요.",
   },
   {
     id: 16,
@@ -36,7 +36,7 @@ export const songs: Song[] = [
     lyric: "날개를 활짝 펴고 세상을 자유롭게 날거야",
     lyricStartSec: 53,
     cover: "/covers/16.svg",
-    reason: "있는 그대로의 당신으로 가볍게 날아오르는 새해였으면 해서요.",
+    reason: "있는 그대로의 당신으로 가볍게 날아오르는 새해였으면 해요.",
   },
   {
     id: 19,
@@ -45,7 +45,7 @@ export const songs: Song[] = [
     lyric: "겁내지 않고 마음을 쏟을래 내 모양대로",
     lyricStartSec: 11,
     cover: "/covers/19.svg",
-    reason: "새해의 첫 순간만큼은, 가장 나다운 당신이었으면 해서요.",
+    reason: "새해의 첫 순간만큼은, 가장 나다운 당신이었으면 해요.",
   },
   {
     id: 25,
@@ -54,7 +54,7 @@ export const songs: Song[] = [
     lyric: "빛나는 사람아 난 너를 사랑해 널 세상이 볼 수 있게 날아 저 멀리",
     lyricStartSec: 70,
     cover: "/covers/25.svg",
-    reason: "묵묵히 애써온 당신의 날개를 새해에는 모두가 알아봐 주었으면 해서요.",
+    reason: "묵묵히 애써온 당신의 날개를 새해에는 모두가 알아봐 주었으면 해요.",
   },
   {
     id: 30,
@@ -63,7 +63,7 @@ export const songs: Song[] = [
     lyric: "아무 걱정 하지 마 잘 될 거야 Hello Future",
     lyricStartSec: 51,
     cover: "/covers/30.svg",
-    reason: "걱정은 잠시 내려놓고, 다가올 날들에 먼저 반갑게 인사했으면 해서요.",
+    reason: "걱정은 잠시 내려놓고, 다가올 날들에 먼저 반갑게 인사했으면 해요.",
   },
   {
     id: 33,
@@ -72,7 +72,7 @@ export const songs: Song[] = [
     lyric: "잊지마 넌 흐린 어둠 사이 왼손으로 그린 별 하나",
     lyricStartSec: 40,
     cover: "/covers/33.svg",
-    reason: "당신이 얼마나 반짝이는 사람인지, 새해 첫날에는 꼭 알아주었으면 해서요.",
+    reason: "당신이 얼마나 반짝이는 사람인지, 새해 첫날에는 꼭 알아주었으면 해요.",
   },
   {
     id: 39,
@@ -99,6 +99,6 @@ export const songs: Song[] = [
     lyric: "누구도 본 적 없는 낯선 우주 속에 겁 없이 뛰어들어",
     lyricStartSec: 69,
     cover: "/covers/49.svg",
-    reason: "낯선 곳으로 한 걸음 내디딘 당신에게, 반가운 일이 먼저 찾아왔으면 해서요.",
+    reason: "낯선 곳으로 한 걸음 내디딘 당신에게, 반가운 일이 먼저 찾아왔으면 해요.",
   },
 ]
