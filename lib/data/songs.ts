@@ -1,6 +1,6 @@
 import type { Song } from "./types"
 
-// 앨범 표지 대신 곡마다 직접 그린 그림을 쓴다. 곡을 더하면 public/covers에 같은 번호의 그림도 넣는다.
+// DB를 읽지 못할 때 쓰는 예비 곡이다. 곡은 Neon의 songs 표에서 더하고 고친다. (docs/first-song-2027-songs.md)
 export const songs: Song[] = [
   {
     id: 5,

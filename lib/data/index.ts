@@ -1,6 +1,5 @@
-// 화면이 데이터를 읽는 유일한 통로. DB를 붙일 때는 이 파일만 바꾼다. (DA-1~DA-3)
+// 화면이 데이터를 읽는 통로. 곡은 서버가 songs-db.ts로 DB에서 읽어 넘겨준다. (DA-1~DA-3)
 import { fallbackFortunes } from "./fallback-fortunes.ts"
-import { songs } from "./songs.ts"
 import { powers, themes } from "./themes.ts"
 import type { Fortune, Song, Theme } from "./types"
 
@@ -28,7 +27,7 @@ export function pickByNumber<T extends { id: number }>(items: T[], number: numbe
   return picked
 }
 
-export async function getSong(number: number): Promise<Song> {
+export function getSong(songs: Song[], number: number): Song {
   return pickByNumber(songs, number)
 }
 
@@ -36,21 +35,20 @@ export async function getFallbackFortune(number: number): Promise<Fortune> {
   return pickByNumber(fallbackFortunes, number)
 }
 
-export async function getTheme(number: number): Promise<Theme> {
+export function getTheme(number: number): Theme {
   if (!isSongNumber(number)) throw new RangeError(`번호는 1~50이어야 합니다: ${number}`)
   return themes[themeIndex(number)]
 }
 
 /** 50곡이 다 차기 전에는 모든 결과에서 주제 키워드만 돌려준다. (SO-6) */
-export async function getKeywords(number: number): Promise<string[]> {
-  const { keyword } = await getTheme(number)
+export function getKeywords(songs: Song[], number: number): string[] {
+  const { keyword } = getTheme(number)
   return songs.length === 50 ? [keyword, powers[(number - 1) % 5]] : [keyword]
 }
 
 /** 화면 2와 공유에 쓰는 자료. number는 대신 나온 곡의 번호가 아니라 계산한 원래 번호다. */
 export type SongContent = { number: number; song: Song; theme: Theme; keywords: string[] }
 
-export async function getSongContent(number: number): Promise<SongContent> {
-  const [song, theme, keywords] = await Promise.all([getSong(number), getTheme(number), getKeywords(number)])
-  return { number, song, theme, keywords }
+export function getSongContent(songs: Song[], number: number): SongContent {
+  return { number, song: getSong(songs, number), theme: getTheme(number), keywords: getKeywords(songs, number) }
 }

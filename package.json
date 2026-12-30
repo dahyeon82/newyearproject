@@ -10,7 +10,8 @@
     "test": "node --test tests/*.test.ts",
     "check:release": "node scripts/check-release.ts",
     "write:fallback": "node --env-file-if-exists=.env.local scripts/write-fallback.ts",
-    "db:setup": "node --env-file=.env.local scripts/setup-guestbook.ts"
+    "db:setup": "node --env-file=.env.local scripts/setup-guestbook.ts",
+    "db:songs": "node --env-file=.env.local scripts/setup-songs.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

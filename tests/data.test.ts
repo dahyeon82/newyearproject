@@ -1,8 +1,9 @@
 import assert from "node:assert/strict"
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { fallbackFortunes } from "../lib/data/fallback-fortunes.ts"
 import { getFallbackFortune, getKeywords, getSong, getTheme, isSongNumber, parseSongNumber, pickByNumber } from "../lib/data/index.ts"
+import { fillEmptyThemes, rowToSong } from "../lib/data/song-rows.ts"
 import { songs } from "../lib/data/songs.ts"
 import { powers, themes } from "../lib/data/themes.ts"
 import { getPlayTime } from "../lib/play-time.ts"
@@ -43,7 +44,7 @@ test("대비용 글은 번호가 겹치지 않고 빠진 항목이 없다", () =
 test("번호 1~50 모두 같은 주제의 곡과 글이 나온다", async () => {
   const theme = (n: number) => Math.floor((n - 1) / 5)
   for (const n of numbers) {
-    assert.equal(theme((await getSong(n)).id), theme(n))
+    assert.equal(theme(getSong(songs, n).id), theme(n))
     assert.equal(theme((await getFallbackFortune(n)).id), theme(n))
   }
 })
@@ -56,9 +57,11 @@ test("빈 번호는 같은 주제에서 가장 작은 번호로 대신한다", (
   for (const n of [0, 51, 1.5, NaN]) assert.throws(() => pickByNumber(items, n), RangeError)
 })
 
-test("주제와 키워드가 번호에 맞는다", async () => {
-  assert.equal((await getTheme(10)).oneLine, "좋아하는 일이 꽃을 피우는 해")
-  assert.deepEqual(await getKeywords(10), songs.length === 50 ? ["즐거움", "소망"] : ["즐거움"])
+test("주제와 키워드가 번호에 맞는다", () => {
+  assert.equal(getTheme(10).oneLine, "좋아하는 일이 꽃을 피우는 해")
+  assert.deepEqual(getKeywords(songs, 10), ["즐거움"])
+  const full = numbers.map((id) => ({ ...songs[0], id }))
+  assert.deepEqual(getKeywords(full, 10), ["즐거움", "소망"])
 })
 
 test("주소의 번호는 1~50만 받는다", () => {
@@ -67,4 +70,35 @@ test("주소의 번호는 1~50만 받는다", () => {
   for (const s of ["0", "51", "abc", "", "1.5", "-1", " 10", "100", undefined, ["10", "11"]]) {
     assert.equal(parseSongNumber(s), null)
   }
+})
+
+const toRow = (song: (typeof songs)[number]) => ({
+  id: song.id,
+  artist: song.artist,
+  title: song.title,
+  lyric: song.lyric.replace("\n", " / "),
+  lyric_start_sec: song.lyricStartSec,
+  cover_svg: readFileSync(new URL(`../public${song.cover}`, import.meta.url), "utf8"),
+  reason: song.reason,
+})
+
+test("DB의 한 줄을 곡으로 바꾼다", () => {
+  for (const song of songs) {
+    const { cover, ...rest } = rowToSong(toRow(song))
+    assert.deepEqual({ ...rest, cover: song.cover }, song)
+    assert.ok(cover.startsWith("data:image/svg+xml;base64,"))
+  }
+  const row = toRow(songs[0])
+  assert.equal(rowToSong({ ...row, lyric: "한 줄\r\n두 줄" }).lyric, "한 줄\n두 줄")
+  assert.equal(rowToSong({ ...row, lyric: "24/7 너만" }).lyric, "24/7 너만")
+  assert.throws(() => rowToSong({ ...row, lyric: "가 / 나 / 다" }))
+  assert.throws(() => rowToSong({ ...row, lyric_start_sec: 0 }))
+})
+
+test("곡이 하나도 없는 주제만 예비 곡으로 채운다", () => {
+  const six = { ...songs[1], id: 6 }
+  const filled = fillEmptyThemes([six], songs)
+  assert.equal(getSong(filled, 7).id, 6)
+  for (const n of numbers) assert.ok(getSong(filled, n))
+  assert.deepEqual(fillEmptyThemes([], songs), songs)
 })

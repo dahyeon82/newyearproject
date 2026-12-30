@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { isMinor } from "@/lib/birth"
-import { getSongContent, type SongContent } from "@/lib/data"
+import { getSongContent, type Song, type SongContent } from "@/lib/data"
 import { loadFortune } from "@/lib/fortune-client"
 import { calculateSaju, type BirthDate, type BirthTime } from "@/lib/saju"
 import { CountingSheep } from "./CountingSheep"
@@ -31,7 +31,7 @@ function startScreen(friend: SongContent | null, result: Result | null): Screen 
   return friend ? "friend" : "input"
 }
 
-export function FirstSongApp({ friend }: { friend: SongContent | null }) {
+export function FirstSongApp({ songs, friend }: { songs: Song[]; friend: SongContent | null }) {
   const { input, setInput, result, setResult } = useSession()
   const [firstScreen] = useState<Screen>(() => startScreen(friend, result))
   const [screen, setScreen] = useState<Screen>(firstScreen)
@@ -73,9 +73,9 @@ export function FirstSongApp({ friend }: { friend: SongContent | null }) {
     setScreen(next)
   }
 
-  const handleSubmit = async (birth: BirthDate, time: BirthTime | null) => {
+  const handleSubmit = (birth: BirthDate, time: BirthTime | null) => {
     const saju = calculateSaju(birth, time)
-    const content = await getSongContent(saju.number)
+    const content = getSongContent(songs, saju.number)
     setResult({ saju, content, fortune: null })
     // 운세를 보기 전에 미리 요청한다. 그 사이 다른 생일을 넣었으면 앞의 글은 버린다.
     void loadFortune(saju, isMinor(birth)).then((fortune) =>
