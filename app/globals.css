@@ -1,4 +1,14 @@
 @import 'tailwindcss';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+/* 여기어때 잘난체. 눈누가 올린 복사본이라 주소가 막히면 Pretendard로 보인다. 굵기는 400 하나뿐이다. */
+@font-face {
+  font-family: 'YeogiOttaeJalnan';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 @theme inline {
   --color-background: #b50f24;
@@ -6,8 +16,8 @@
   --color-primary: #ffe16b;
   --color-primary-foreground: #8f0b1b;
 
-  --font-sans: var(--font-plex), 'IBM Plex Sans KR', sans-serif;
-  --font-serif: var(--font-nanum), 'Nanum Myeongjo', serif;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --font-display: 'YeogiOttaeJalnan', var(--font-sans);
   --font-mono: var(--font-jetbrains), 'JetBrains Mono', monospace;
 
   --radius: 0;
@@ -40,7 +50,8 @@ body {
 }
 
 .ascii-time {
-  font-size: calc(100cqw / 23.6);
+  /* 가사보다 눈에 덜 띄게 너비의 70%만 쓴다. */
+  font-size: calc(70cqw / 23.6);
   font-weight: 700;
 }
 

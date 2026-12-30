@@ -6,6 +6,7 @@ import type { SongContent } from "@/lib/data"
 import { getPlayTime } from "@/lib/play-time"
 import { shareOrCopy } from "@/lib/share"
 import { AsciiTime } from "./AsciiTime"
+import { Lyric } from "./Lyric"
 import { PressButton } from "./PressButton"
 
 type Props = { content: SongContent } & (
@@ -43,7 +44,7 @@ export function ResultScreen({ variant, content, onFortune, onHome, onStart }: P
   return (
     <div className="flex flex-1 flex-col gap-4 py-4">
       {isFriend && (
-        <p className="border-b-2 border-foreground pb-2 font-serif text-lg font-extrabold">{friendCopy.banner}</p>
+        <p className="border-b-2 border-foreground pb-2 font-display text-lg">{friendCopy.banner}</p>
       )}
 
       <p className="flex items-center gap-2 text-sm font-semibold">
@@ -57,14 +58,14 @@ export function ResultScreen({ variant, content, onFortune, onHome, onStart }: P
         {/* 제목이 바로 옆에 있어 화면 읽기에서는 건너뛴다. */}
         <img src={song.cover} alt="" width={112} height={112} className="size-28 shrink-0 border-2 border-foreground" />
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="font-serif text-2xl font-extrabold text-balance">{song.title}</h1>
+          <h1 className="font-display text-2xl text-balance">{song.title}</h1>
           <p className="text-base">{song.artist}</p>
         </div>
       </section>
 
       <section className="flex flex-col gap-1 border-t-2 border-foreground pt-3">
         <h2 className="text-xs font-semibold text-foreground">{resultCopy.lyricLabel}</h2>
-        <p className="font-serif text-lg font-extrabold">{song.lyric}</p>
+        <Lyric text={song.lyric} />
       </section>
 
       <section className="flex flex-col gap-2 border-t-2 border-foreground pt-3">
@@ -78,7 +79,7 @@ export function ResultScreen({ variant, content, onFortune, onHome, onStart }: P
       </section>
 
       <section className="flex flex-col gap-2 border-t-2 border-foreground pt-3">
-        <p className="font-serif text-lg font-extrabold text-pretty">{theme.oneLine}</p>
+        <p className="font-display text-lg text-pretty">{theme.oneLine}</p>
         <p className="flex gap-3 text-sm font-semibold">
           {keywords.map((k) => (
             <span key={k}>#{k}</span>
@@ -86,7 +87,7 @@ export function ResultScreen({ variant, content, onFortune, onHome, onStart }: P
         </p>
       </section>
 
-      <div className="mt-auto flex flex-col gap-3 pt-2">
+      <div className="flex flex-col gap-3 pt-2">
         {isFriend ? (
           <PressButton onClick={onStart} className="text-lg">
             <span>{friendCopy.button}</span>

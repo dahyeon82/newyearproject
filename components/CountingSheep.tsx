@@ -35,7 +35,7 @@ export function CountingSheep({ onDone }: { onDone: () => void }) {
           </pre>
         ))}
       </div>
-      <p className="font-serif text-xl font-extrabold">
+      <p className="font-display text-xl">
         {countingCopy.counts.map((c, i) => (
           <span key={c} className="animate-fade-in" style={{ animationDelay: `${i * 0.4 + 0.2}s` }}>
             {i > 0 && " "}

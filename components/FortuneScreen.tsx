@@ -22,6 +22,9 @@ function receiptClip() {
 
 const clipStyle = { "--receipt-clip": receiptClip() } as CSSProperties
 
+/** 문장이 끝나는 곳에서 나눈다. */
+const splitSentences = (text: string) => text.replace(/([.!?])\s+/g, "$1\n").split("\n")
+
 const Divider = () => <hr className="border-0 border-t-2 border-dashed border-primary-foreground" />
 
 /** fortune이 null이면 글을 기다리는 중이다. */
@@ -38,13 +41,13 @@ export function FortuneScreen({ saju, content, fortune, onBack, onHome }: Props)
           <h1 className="text-center text-base font-semibold tracking-wide">{fortuneCopy.title}</h1>
           <div className="flex justify-between text-xs">
             <span>{fortuneCopy.issuer}</span>
-            <span className="font-mono">No. {String(saju.number).padStart(3, "0")}</span>
+            <span className="tabular-nums">No. {String(saju.number).padStart(3, "0")}</span>
           </div>
         </header>
 
         <Divider />
 
-        <p className="py-2 text-center font-serif text-2xl leading-snug font-extrabold text-balance">
+        <p className="py-2 text-center font-display text-2xl leading-snug text-balance">
           {content.theme.oneLine}
         </p>
 
@@ -65,7 +68,13 @@ export function FortuneScreen({ saju, content, fortune, onBack, onHome }: Props)
 
         <section className="flex flex-col gap-1">
           <h2 className="text-sm font-semibold">{fortuneCopy.reasonLabel}</h2>
-          <p className="font-serif text-base leading-relaxed font-extrabold">{content.song.reason}</p>
+          <p className="flex flex-col gap-1 text-base leading-relaxed font-semibold">
+            {splitSentences(content.song.reason).map((sentence) => (
+              <span key={sentence} className="text-balance">
+                {sentence}
+              </span>
+            ))}
+          </p>
         </section>
 
         <Divider />

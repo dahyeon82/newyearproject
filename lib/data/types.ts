@@ -5,7 +5,7 @@ export type Song = {
   id: number
   artist: string
   title: string
-  /** 자정에 들릴 한 소절 */
+  /** 자정에 들릴 한 소절. 뜻이 나뉘는 곳에 \n을 넣어 최대 두 줄로 쓴다. */
   lyric: string
   /** 앨범 음원에서 잰 가사 시작 시간(초) */
   lyricStartSec: number

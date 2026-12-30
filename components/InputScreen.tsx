@@ -70,8 +70,8 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
   return (
     <div className="flex flex-1 flex-col gap-6 py-4">
       <header className="flex items-center justify-between border-b-2 border-foreground pb-3">
-        <h1 className="font-serif text-xl font-extrabold">{brand.name}</h1>
-        <span className="font-mono text-base font-bold">{brand.year}</span>
+        <h1 className="font-display text-xl">{brand.name}</h1>
+        <span className="text-base font-bold">{brand.year}</span>
       </header>
 
       <section className="flex flex-col items-center gap-4">
@@ -109,7 +109,7 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
             }}
             aria-invalid={birthErr ? true : undefined}
             aria-describedby="birth-help"
-            className={cn(fieldBase, "font-mono tracking-widest")}
+            className={cn(fieldBase, "tabular-nums")}
           />
           <p
             id="birth-help"
@@ -140,7 +140,7 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
                 }}
                 aria-invalid={timeErr ? true : undefined}
                 aria-describedby="time-help"
-                className={cn(fieldBase, "appearance-none text-center font-mono")}
+                className={cn(fieldBase, "appearance-none text-center tabular-nums")}
               >
                 <option value="">--</option>
                 {HOURS.map((h) => (
@@ -149,7 +149,7 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
                   </option>
                 ))}
               </select>
-              <span aria-hidden="true" className="font-mono text-lg font-bold">
+              <span aria-hidden="true" className="text-lg font-bold">
                 :
               </span>
               <select
@@ -163,7 +163,7 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
                 }}
                 aria-invalid={timeErr ? true : undefined}
                 aria-describedby="time-help"
-                className={cn(fieldBase, "appearance-none text-center font-mono")}
+                className={cn(fieldBase, "appearance-none text-center tabular-nums")}
               >
                 <option value="">--</option>
                 {MINUTES.map((m) => (

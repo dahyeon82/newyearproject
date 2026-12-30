@@ -24,6 +24,8 @@ test("곡마다 빠진 항목이 없고 그림 파일이 있다", () => {
     for (const key of ["artist", "title", "lyric", "reason"] as const) {
       assert.ok(song[key].trim(), `${song.id}번 ${key}`)
     }
+    const lines = song.lyric.split("\n")
+    assert.ok(lines.length <= 2 && lines.every((line) => line && line === line.trim()), `${song.id}번 가사 줄`)
     assert.doesNotThrow(() => getPlayTime(song.lyricStartSec), `${song.id}번 가사 시작 시간`)
     assert.equal(song.cover, `/covers/${String(song.id).padStart(2, "0")}.svg`)
     assert.ok(existsSync(new URL(`../public${song.cover}`, import.meta.url)), `${song.id}번 그림 파일`)
