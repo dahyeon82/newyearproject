@@ -3,38 +3,50 @@
 import { useEffect, useRef, useState } from "react"
 import { isMinor } from "@/lib/birth"
 import { getSongContent, type SongContent } from "@/lib/data"
-import { loadFortune, type FortuneBody } from "@/lib/fortune-client"
-import { calculateSaju, type BirthDate, type BirthTime, type Saju } from "@/lib/saju"
+import { loadFortune } from "@/lib/fortune-client"
+import { calculateSaju, type BirthDate, type BirthTime } from "@/lib/saju"
 import { CountingSheep } from "./CountingSheep"
 import { FortuneScreen } from "./FortuneScreen"
-import { emptyInput, InputScreen } from "./InputScreen"
+import { InputScreen } from "./InputScreen"
 import { ResultScreen } from "./ResultScreen"
+import { useSession, type Result } from "./SessionProvider"
 
 type Screen = "input" | "friend" | "result" | "fortune"
-
-/** 브라우저 메모리에만 둔다. 주소, 방문 기록, 저장소에 넣지 않는다. (NF-1) */
-type Result = { saju: Saju; content: SongContent; fortune: FortuneBody | null }
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 // 방문 기록에는 화면 이름만 더한다. Next.js가 넣어 둔 값은 그대로 둔다.
 const withScreen = (screen: Screen) => ({ ...window.history.state, screen })
 
+/**
+ * 방명록에서 뒤로 왔으면 떠날 때의 화면을 연다. 새로고침했으면 결과가 없으므로 첫 화면이다.
+ * Next.js가 예전 ?s= 자료를 다시 줄 수 있어 친구용 화면은 지금 주소도 확인한다.
+ */
+function startScreen(friend: SongContent | null, result: Result | null): Screen {
+  if (typeof window !== "undefined") {
+    const last = window.history.state?.screen
+    if (result && (last === "result" || last === "fortune")) return last
+    if (!window.location.search) return "input"
+  }
+  return friend ? "friend" : "input"
+}
+
 export function FirstSongApp({ friend }: { friend: SongContent | null }) {
-  const firstScreen: Screen = friend ? "friend" : "input"
+  const { input, setInput, result, setResult } = useSession()
+  const [firstScreen] = useState<Screen>(() => startScreen(friend, result))
   const [screen, setScreen] = useState<Screen>(firstScreen)
   const [counting, setCounting] = useState(false)
-  const [input, setInput] = useState(emptyInput)
-  const [result, setResult] = useState<Result | null>(null)
 
-  // 새로고침하면 결과가 없으므로 지금 기록을 첫 화면으로 고쳐 쓴다.
+  // 새로고침하면 결과가 없으므로 지금 기록을 실제로 연 화면으로 고쳐 쓴다.
   useEffect(() => {
     window.history.replaceState(withScreen(firstScreen), "")
   }, [firstScreen])
 
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
-      let next: Screen = event.state?.screen ?? firstScreen
+      if (window.location.pathname !== "/") return
+      let next: Screen = event.state?.screen ?? (friend && window.location.search ? "friend" : "input")
+      if (next === "friend" && !friend) next = "input"
       if ((next === "result" || next === "fortune") && !result) {
         next = "input"
         window.history.replaceState(withScreen(next), "")
@@ -44,7 +56,7 @@ export function FirstSongApp({ friend }: { friend: SongContent | null }) {
     }
     window.addEventListener("popstate", handlePopState)
     return () => window.removeEventListener("popstate", handlePopState)
-  }, [firstScreen, result])
+  }, [friend, result])
 
   // 화면이 바뀌면 맨 위로 올리고, 화면 읽기가 새 화면부터 읽도록 초점을 옮긴다.
   const mainRef = useRef<HTMLElement>(null)

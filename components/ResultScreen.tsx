@@ -7,6 +7,7 @@ import { getPlayTime } from "@/lib/play-time"
 import { shareOrCopy } from "@/lib/share"
 import { AsciiSheep } from "./AsciiSheep"
 import { AsciiTime } from "./AsciiTime"
+import { GuestbookLink } from "./GuestbookLink"
 import { Lyric } from "./Lyric"
 import { PressButton } from "./PressButton"
 
@@ -45,13 +46,19 @@ export function ResultScreen({ variant, content, onFortune, onHome, onStart }: P
   return (
     <div className="flex flex-1 flex-col gap-4 py-4 short:gap-2 short:py-3">
       {isFriend && (
-        <p className="border-b-2 border-foreground pb-2 font-display text-lg">{friendCopy.banner}</p>
+        <div className="flex items-center justify-between gap-3 border-b-2 border-foreground pb-2">
+          <p className="font-display text-lg">{friendCopy.banner}</p>
+          <GuestbookLink />
+        </div>
       )}
 
-      <p className="flex items-center gap-2 text-sm font-semibold">
-        <AsciiSheep expression={intro.expression} className="h-[34px] w-11" />
-        <span>{intro.text}</span>
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-sm font-semibold">
+          <AsciiSheep expression={intro.expression} className="h-[34px] w-11" />
+          <span>{intro.text}</span>
+        </p>
+        {!isFriend && <GuestbookLink />}
+      </div>
 
       <section className="flex items-center gap-4">
         {/* 제목이 바로 옆에 있어 화면 읽기에서는 건너뛴다. */}

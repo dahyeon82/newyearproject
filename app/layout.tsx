@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { SessionProvider } from '@/components/SessionProvider'
 import { metaCopy } from '@/lib/content'
 import './globals.css'
 
@@ -26,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="ko" className="bg-background">
       <body className="bg-background font-sans text-foreground antialiased">
-        {children}
+        <SessionProvider>{children}</SessionProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

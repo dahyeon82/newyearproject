@@ -5,7 +5,6 @@ import {
   birthError,
   brand,
   defaultFace,
-  guestbookCopy,
   inputCopy,
   timeError,
   unknownTimeCheer,
@@ -15,6 +14,7 @@ import { checkBirth } from "@/lib/birth"
 import type { BirthDate, BirthTime } from "@/lib/saju"
 import { cn } from "@/lib/utils"
 import { AsciiSheep } from "./AsciiSheep"
+import { GuestbookLink } from "./GuestbookLink"
 import { PressButton } from "./PressButton"
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"))
@@ -73,14 +73,7 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
       <header className="flex items-center justify-between border-b-2 border-foreground pb-3">
         <h1 className="font-display text-xl">{brand.name}</h1>
         <div className="flex items-center gap-3">
-          {/* next/link를 쓰지 않는다. 친구 링크로 들어온 뒤 돌아오면 Next.js가 기억한 ?s= 화면이 다시 나올 수 있다. */}
-          {/* 머리글 높이는 그대로 두고 누를 수 있는 범위만 위아래로 넓힌다. */}
-          <a
-            href="/guestbook"
-            className="relative border-2 border-foreground px-2.5 text-sm font-semibold after:absolute after:-inset-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            {guestbookCopy.link}
-          </a>
+          <GuestbookLink />
           <span className="text-base font-bold">{brand.year}</span>
         </div>
       </header>
