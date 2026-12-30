@@ -1,17 +1,6 @@
 import type { Song } from "./types"
 
-const sample = (id: number): Song => ({
-  id,
-  artist: "(가수)",
-  title: `(제목 ${id})`,
-  lyric: "(가사 한 소절)",
-  lyricStartSec: 73,
-  cover: null,
-  reason: "(추천 이유)",
-  sample: true,
-})
-
-// 실제 곡을 받으면 sample(번호)을 바꾼다. 표지를 받으면 cover에 "/covers/05.webp"처럼 적는다.
+// 표지를 받으면 cover에 "/covers/05.webp"처럼 적는다.
 export const songs: Song[] = [
   {
     id: 5,
@@ -22,7 +11,15 @@ export const songs: Song[] = [
     cover: null,
     reason: "새해의 첫 무대만큼은 당신의 목소리로 가득 채워졌으면 해서요.",
   },
-  sample(10),
+  {
+    id: 7,
+    artist: "부석순",
+    title: "파이팅 해야지 (Feat. 이영지)",
+    lyric: "파이팅 해야지 파이팅 해야지 Don't give it up Never give it up yeah",
+    lyricStartSec: 60,
+    cover: null,
+    reason: "새해 첫날부터 신나게 웃었으면 해서요. 지치는 날에는 이 노래가 옆에서 같이 외쳐줄 거예요.",
+  },
   {
     id: 11,
     artist: "DAY6",
@@ -50,8 +47,24 @@ export const songs: Song[] = [
     cover: null,
     reason: "새해의 첫 순간만큼은, 가장 나다운 당신이었으면 해서요.",
   },
-  sample(22),
-  sample(27),
+  {
+    id: 25,
+    artist: "러브홀릭스",
+    title: "Butterfly",
+    lyric: "빛나는 사람아 난 너를 사랑해 널 세상이 볼 수 있게 날아 저 멀리",
+    lyricStartSec: 70,
+    cover: null,
+    reason: "묵묵히 애써온 당신의 날개를 새해에는 모두가 알아봐 주었으면 해서요.",
+  },
+  {
+    id: 30,
+    artist: "NCT DREAM",
+    title: "Hello Future",
+    lyric: "아무 걱정 하지 마 잘 될 거야 Hello Future",
+    lyricStartSec: 51,
+    cover: null,
+    reason: "걱정은 잠시 내려놓고, 다가올 날들에 먼저 반갑게 인사했으면 해서요.",
+  },
   {
     id: 33,
     artist: "아이유",
