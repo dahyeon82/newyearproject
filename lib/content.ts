@@ -1,5 +1,6 @@
 import type { BirthErrorCode } from "./birth"
 import type { SongContent } from "./data"
+import type { MessageErrorCode } from "./guestbook"
 
 export const brand = {
   name: "새해 첫 곡",
@@ -113,6 +114,31 @@ export const fortuneCopy = {
   ],
   back: "내 첫 곡으로 돌아가기",
   disclaimer: "운세는 새해를 즐겁게 여는 재미로 봐주세요.",
+}
+
+export const guestbookCopy = {
+  link: "방명록",
+  pageTitle: "방명록 | 새해 첫 곡",
+  title: "방명록",
+  label: "새해 인사 남기기",
+  placeholder: "새해에 하고 싶은 말을 적어주세요.",
+  notice: "누구나 볼 수 있어요. 이름, 연락처 같은 개인정보는 적지 마세요.",
+  submit: "남기기",
+  pending: "남기는 중",
+  done: "잘 남겼양. 고맙양.",
+  listLabel: "최근 글",
+  loading: "글을 불러오는 중이양",
+  empty: "아직 글이 없양. 첫 글을 남겨줘양.",
+  listFailed: "글을 불러오지 못했양. 잠시 뒤에 다시 와줘양.",
+}
+
+export const guestbookErrors: Record<MessageErrorCode | "tooSoon" | "busy" | "failed", string> = {
+  empty: "하고 싶은 말을 적어줘양.",
+  tooLong: "200자까지만 쓸 수 있양. 조금만 줄여줘양.",
+  link: "인터넷 주소는 남길 수 없양. 주소를 빼줘양.",
+  tooSoon: "방금 남겼양. 30초 뒤에 다시 써줘양.",
+  busy: "지금 글이 너무 많이 들어오고 있양. 1분 뒤에 다시 눌러줘양.",
+  failed: "글을 남기지 못했양. 잠시 뒤에 다시 눌러줘양.",
 }
 
 export const metaCopy = {

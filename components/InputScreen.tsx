@@ -5,6 +5,7 @@ import {
   birthError,
   brand,
   defaultFace,
+  guestbookCopy,
   inputCopy,
   timeError,
   unknownTimeCheer,
@@ -14,7 +15,7 @@ import { checkBirth } from "@/lib/birth"
 import type { BirthDate, BirthTime } from "@/lib/saju"
 import { cn } from "@/lib/utils"
 import { AsciiSheep } from "./AsciiSheep"
-import { PressButton } from "./PressButton"
+import { PressButton, pressButtonClass } from "./PressButton"
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"))
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"))
@@ -208,6 +209,11 @@ export function InputScreen({ value, onChange, onSubmit }: Props) {
           <p className="text-center text-xs leading-relaxed text-foreground">{inputCopy.privacy}</p>
         </div>
       </form>
+
+      {/* next/link를 쓰지 않는다. 친구 링크로 들어온 뒤 돌아오면 Next.js가 기억한 ?s= 화면이 다시 나올 수 있다. */}
+      <a href="/guestbook" className={pressButtonClass("text")}>
+        {guestbookCopy.link}
+      </a>
     </div>
   )
 }
