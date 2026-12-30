@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { friendCopy, inputCopy, resultCopy, shareText } from "@/lib/content"
+import { friendCopy, homeButton, inputCopy, resultCopy, shareText } from "@/lib/content"
 import type { SongContent } from "@/lib/data"
 import { getPlayTime } from "@/lib/play-time"
 import { shareOrCopy } from "@/lib/share"
@@ -9,11 +9,11 @@ import { AsciiTime } from "./AsciiTime"
 import { PressButton } from "./PressButton"
 
 type Props = { content: SongContent } & (
-  | { variant: "self"; onFortune: () => void; onStart?: never }
-  | { variant: "friend"; onStart: () => void; onFortune?: never }
+  | { variant: "self"; onFortune: () => void; onHome: () => void; onStart?: never }
+  | { variant: "friend"; onStart: () => void; onFortune?: never; onHome?: never }
 )
 
-export function ResultScreen({ variant, content, onFortune, onStart }: Props) {
+export function ResultScreen({ variant, content, onFortune, onHome, onStart }: Props) {
   const [toast, setToast] = useState(false)
   const { song, theme, keywords } = content
   const playTime = getPlayTime(song.lyricStartSec)
@@ -106,6 +106,9 @@ export function ResultScreen({ variant, content, onFortune, onStart }: Props) {
                 <p className="border-2 border-foreground p-3 break-all whitespace-pre-wrap select-all">{manualText}</p>
               </section>
             )}
+            <PressButton tone="text" onClick={onHome}>
+              {homeButton}
+            </PressButton>
           </>
         )}
       </div>

@@ -85,7 +85,12 @@ export function FirstSongApp({ friend }: { friend: SongContent | null }) {
       {screen === "friend" && friend && <ResultScreen variant="friend" content={friend} onStart={handleStart} />}
       {screen === "result" && result && counting && <CountingSheep onDone={() => setCounting(false)} />}
       {screen === "result" && result && !counting && (
-        <ResultScreen variant="self" content={result.content} onFortune={() => push("fortune")} />
+        <ResultScreen
+          variant="self"
+          content={result.content}
+          onFortune={() => push("fortune")}
+          onHome={() => window.history.back()}
+        />
       )}
       {screen === "fortune" && result && (
         <FortuneScreen
@@ -93,6 +98,8 @@ export function FirstSongApp({ friend }: { friend: SongContent | null }) {
           content={result.content}
           fortune={result.fortune}
           onBack={() => window.history.back()}
+          // 기록은 입력 → 결과 → 운세 순서라서 두 칸 뒤가 첫 화면이다.
+          onHome={() => window.history.go(-2)}
         />
       )}
     </main>

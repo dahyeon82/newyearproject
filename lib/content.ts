@@ -18,6 +18,9 @@ export const inputCopy = {
   privacy: "생년월일은 저장하거나 보내지 않아요. 운세를 쓸 때 일간과 오행 같은 사주 정보 일부만 AI에 보내요. 만 18세 이상 이용",
 }
 
+/** 결과와 운세 화면에서 첫 화면으로 가는 버튼 */
+export const homeButton = "처음으로"
+
 export type SheepFace = { eyes: string; mouth: string }
 
 export const defaultFace: SheepFace = { eyes: "o   o", mouth: "v" }

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import { fortuneCopy } from "@/lib/content"
+import { fortuneCopy, homeButton } from "@/lib/content"
 import type { SongContent } from "@/lib/data"
 import type { FortuneBody } from "@/lib/fortune-client"
 import type { Saju } from "@/lib/saju"
@@ -25,9 +25,9 @@ const clipStyle = { "--receipt-clip": receiptClip() } as CSSProperties
 const Divider = () => <hr className="border-0 border-t-2 border-dashed border-primary-foreground" />
 
 /** fortune이 null이면 글을 기다리는 중이다. */
-type Props = { saju: Saju; content: SongContent; fortune: FortuneBody | null; onBack: () => void }
+type Props = { saju: Saju; content: SongContent; fortune: FortuneBody | null; onBack: () => void; onHome: () => void }
 
-export function FortuneScreen({ saju, content, fortune, onBack }: Props) {
+export function FortuneScreen({ saju, content, fortune, onBack, onHome }: Props) {
   return (
     <div className="flex flex-1 flex-col gap-5 py-6">
       <article
@@ -112,6 +112,9 @@ export function FortuneScreen({ saju, content, fortune, onBack }: Props) {
       <div className="flex flex-col gap-3">
         <PressButton tone="outline" onClick={onBack}>
           {fortuneCopy.back}
+        </PressButton>
+        <PressButton tone="text" onClick={onHome}>
+          {homeButton}
         </PressButton>
         <p className="text-center text-xs leading-relaxed text-foreground">{fortuneCopy.disclaimer}</p>
       </div>
