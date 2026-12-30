@@ -23,4 +23,6 @@ export type Fortune = {
   love: string
   money: string
   sample?: true
+  /** Gemini가 썼고 아직 사람이 읽지 않은 글. 공개 전에 모두 없어야 한다. */
+  unreviewed?: true
 }

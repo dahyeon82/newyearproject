@@ -90,13 +90,11 @@ export const fortuneCopy = {
   title: "2027년 운세 영수증",
   issuer: "발행: 첫곡양",
   sections: [
-    {
-      label: "[미래]",
-      text: "좋아서 하던 일이 조용히 자리를 잡아가요. 서두르지 않아도 괜찮아요. 바라던 일 하나는 종이에 적어두세요.",
-    },
-    { label: "[연애]", text: "편하게 웃게 되는 사람이 곁에 머물러요. 마음이 가면 먼저 안부를 물어도 좋아요." },
-    { label: "[금전]", text: "즐겁게 한 일이 작은 보람으로 돌아와요. 애쓴 나를 먼저 칭찬해주세요." },
-  ],
+    { key: "future", label: "[미래]" },
+    { key: "love", label: "[연애]" },
+    { key: "money", label: "[금전]" },
+  ] as const,
+  waiting: "양이 받아 적는 중이양",
   aiNote: "AI가 쓴 운세예요",
   reasonLabel: "이 노래가 첫 곡인 이유",
   sajuLabel: "내 사주",

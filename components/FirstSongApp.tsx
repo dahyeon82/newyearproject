@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { isMinor } from "@/lib/birth"
 import { getSongContent, type SongContent } from "@/lib/data"
+import { loadFortune, type FortuneBody } from "@/lib/fortune-client"
 import { calculateSaju, type BirthDate, type BirthTime, type Saju } from "@/lib/saju"
 import { CountingSheep } from "./CountingSheep"
 import { FortuneScreen } from "./FortuneScreen"
@@ -12,7 +13,7 @@ import { ResultScreen } from "./ResultScreen"
 type Screen = "input" | "friend" | "result" | "fortune"
 
 /** 브라우저 메모리에만 둔다. 주소, 방문 기록, 저장소에 넣지 않는다. (NF-1) */
-type Result = { saju: Saju; isMinor: boolean; content: SongContent }
+type Result = { saju: Saju; content: SongContent; fortune: FortuneBody | null }
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
@@ -57,7 +58,11 @@ export function FirstSongApp({ friend }: { friend: SongContent | null }) {
   const handleSubmit = async (birth: BirthDate, time: BirthTime | null) => {
     const saju = calculateSaju(birth, time)
     const content = await getSongContent(saju.number)
-    setResult({ saju, isMinor: isMinor(birth), content })
+    setResult({ saju, content, fortune: null })
+    // 운세를 보기 전에 미리 요청한다. 그 사이 다른 생일을 넣었으면 앞의 글은 버린다.
+    void loadFortune(saju, isMinor(birth)).then((fortune) =>
+      setResult((current) => (current?.saju === saju ? { ...current, fortune } : current)),
+    )
     // 양 세기는 결과 화면 위에 잠깐 보여줄 뿐이라 방문 기록에 남지 않는다.
     setCounting(!prefersReducedMotion())
     push("result")
@@ -77,7 +82,12 @@ export function FirstSongApp({ friend }: { friend: SongContent | null }) {
         <ResultScreen variant="self" content={result.content} onFortune={() => push("fortune")} />
       )}
       {screen === "fortune" && result && (
-        <FortuneScreen saju={result.saju} content={result.content} onBack={() => window.history.back()} />
+        <FortuneScreen
+          saju={result.saju}
+          content={result.content}
+          fortune={result.fortune}
+          onBack={() => window.history.back()}
+        />
       )}
     </main>
   )

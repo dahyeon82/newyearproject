@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react"
 import { fortuneCopy } from "@/lib/content"
 import type { SongContent } from "@/lib/data"
+import type { FortuneBody } from "@/lib/fortune-client"
 import type { Saju } from "@/lib/saju"
 import { PressButton } from "./PressButton"
 
@@ -23,9 +24,10 @@ const clipStyle = { "--receipt-clip": receiptClip() } as CSSProperties
 
 const Divider = () => <hr className="border-0 border-t-2 border-dashed border-primary-foreground" />
 
-type Props = { saju: Saju; content: SongContent; onBack: () => void }
+/** fortune이 null이면 글을 기다리는 중이다. */
+type Props = { saju: Saju; content: SongContent; fortune: FortuneBody | null; onBack: () => void }
 
-export function FortuneScreen({ saju, content, onBack }: Props) {
+export function FortuneScreen({ saju, content, fortune, onBack }: Props) {
   return (
     <div className="flex flex-1 flex-col gap-5 py-6">
       <article
@@ -48,14 +50,15 @@ export function FortuneScreen({ saju, content, onBack }: Props) {
 
         <Divider />
 
-        <section className="flex flex-col gap-3">
-          {fortuneCopy.sections.map((s) => (
+        <section aria-live="polite" aria-busy={!fortune} className="flex flex-col gap-3">
+          {!fortune && <p className="py-6 text-center text-sm">{fortuneCopy.waiting}</p>}
+          {fortune && fortuneCopy.sections.map((s) => (
             <div key={s.label} className="flex flex-col gap-1">
               <h2 className="text-sm font-semibold">{s.label}</h2>
-              <p className="text-sm leading-relaxed">{s.text}</p>
+              <p className="text-sm leading-relaxed">{fortune[s.key]}</p>
             </div>
           ))}
-          <p className="text-right text-xs">{fortuneCopy.aiNote}</p>
+          {fortune && <p className="text-right text-xs">{fortuneCopy.aiNote}</p>}
         </section>
 
         <Divider />

@@ -84,7 +84,7 @@ function countElements(pillars: Pillar[]): ElementCounts {
   return counts
 }
 
-function pickPower(elements: ElementCounts, dayStem: number): number {
+export function pickPower(elements: ElementCounts, dayStem: number): number {
   const self = Math.floor(dayStem / 2)
   const least = Math.min(...elements)
   // 일간을 낳는 → 같은 → 일간이 낳는 → 일간이 다스리는 → 일간을 다스리는 오행
